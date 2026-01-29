@@ -1,0 +1,14 @@
+package com.bot.repository;
+
+import com.bot.entity.PlayerEntity;
+import com.bot.entity.ServerEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PlayerRepository extends JpaRepository<PlayerEntity, UUID> {
+
+    Optional<PlayerEntity> findPlayerEntityByMemberid(String playerid);
+
+}
