@@ -12,7 +12,7 @@ public class Components {
 
         return new EmbedBuilder()
                 .setColor(color)
-                .setTitle("Notice")
+                .setTitle("Informação")
                 .setDescription(description);
 
     }

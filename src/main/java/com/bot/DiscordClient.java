@@ -8,6 +8,8 @@ import com.bot.mapper.PlayerMapper;
 import com.bot.mapper.ServerMapper;
 import com.bot.repository.PlayerRepository;
 import com.bot.repository.ServerRepository;
+import com.bot.utils.TESTE;
+import com.bot.utils.relatorio.MetricsPlayersTxt;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -81,10 +83,11 @@ public class DiscordClient {
                 .addCommands(
                         new Version(),
                         new PresencePlayer(playerRepository, serverRepository, playerMapper),
-                        new ServerRegister(serverRepository, serverMapper)
+                        new ServerRegister(serverRepository, serverMapper),
+                        new TESTE(playerRepository)
                 )
                 .addSlashCommands(
-
+                        new MetricsPlayersTxt(playerRepository)
                 );
     }
 

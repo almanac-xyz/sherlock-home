@@ -1,6 +1,5 @@
 package com.bot.commands;
 
-import com.bot.dto.request.PlayerCreateReqDto;
 import com.bot.entity.PlayerEntity;
 import com.bot.entity.ServerEntity;
 import com.bot.mapper.PlayerMapper;
@@ -8,13 +7,9 @@ import com.bot.repository.PlayerRepository;
 import com.bot.repository.ServerRepository;
 import com.jagrosh.jdautilities.command.Command;
 import com.jagrosh.jdautilities.command.CommandEvent;
-import jdk.swing.interop.SwingInterOpUtils;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.events.guild.member.GenericGuildMemberEvent;
-import net.dv8tion.jda.api.utils.cache.MemberCacheView;
 
-import javax.swing.text.html.Option;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -48,8 +43,9 @@ public class PresencePlayer extends Command {
 
             members.forEach(member -> {
 
-                Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(member.getId());
+                Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(member.getUser().getId());
 
+                // Cadastra player
                 if(player.isEmpty()) {
                     Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(event.getGuild().getId());
 
@@ -59,22 +55,21 @@ public class PresencePlayer extends Command {
                         guildName = "isBot";
                     }
 
-                    PlayerCreateReqDto playerCreateReqDto = new PlayerCreateReqDto(
-                            member.getId(),
-                            member.getUser().getName(),
-                            member.getUser().getGlobalName(),
-                            PlayerEntity.Status.ON,
-                            true,
-                            server.get()
-                    );
-                    PlayerEntity playerEntity = playerMapper.toEntity(playerCreateReqDto);
+                    PlayerEntity playerEntity = new PlayerEntity();
+                    playerEntity.setMemberid(member.getUser().getId());
+                    playerEntity.setUsername(member.getUser().getName());
+                    playerEntity.setGuildname(member.getUser().getGlobalName());
+                    playerEntity.setStatus(PlayerEntity.Status.ON);
+                    playerEntity.setIsguildmembrer(true);
+                    playerEntity.setServer(server.get());
 
                     playerRepository.save(playerEntity);
 
-                    player = Optional.of(playerEntity);
+                    return;
                 }
 
-                if(member.getOnlineStatus().equals(OnlineStatus.OFFLINE) && player.get().getStatus().equals(PlayerEntity.Status.ON)) {
+                //  Deixa player OFF
+                if(member.getOnlineStatus().equals(OnlineStatus.OFFLINE)) {
 
                     PlayerEntity playerEntity = player.get();
                     playerEntity.setStatus(PlayerEntity.Status.OFF);
@@ -82,12 +77,27 @@ public class PresencePlayer extends Command {
 
                     playerRepository.save(playerEntity);
 
+                    return;
+                }
+
+                boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF);
+
+                //  Deixa player ONLINE novamente
+                if((member.getOnlineStatus().equals(OnlineStatus.ONLINE) && playerStatusDb) ||
+                        (member.getOnlineStatus().equals(OnlineStatus.IDLE) && playerStatusDb) ||
+                        (member.getOnlineStatus().equals(OnlineStatus.INVISIBLE) && playerStatusDb) ||
+                        (member.getOnlineStatus().equals(OnlineStatus.DO_NOT_DISTURB) && playerStatusDb) ||
+                        (member.getOnlineStatus().equals(OnlineStatus.INVISIBLE) && playerStatusDb) ||
+                        (member.getOnlineStatus().equals(OnlineStatus.UNKNOWN) && playerStatusDb)) {
+
+                        PlayerEntity playerEntity = player.get();
+                        playerEntity.setStatus(PlayerEntity.Status.ON);
+                        playerEntity.setLastoffline(null);
+
+                        playerRepository.save(playerEntity);
                 }
 
             });
-
-            System.out.println(event.getGuild().getMembers());
-
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
