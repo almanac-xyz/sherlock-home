@@ -5,6 +5,8 @@ import com.bot.entity.ServerEntity;
 import com.bot.mapper.PlayerMapper;
 import com.bot.repository.PlayerRepository;
 import com.bot.repository.ServerRepository;
+import com.bot.tenant.TenantContext;
+import com.bot.utils.SchemaContext;
 import com.jagrosh.jdautilities.command.Command;
 import com.jagrosh.jdautilities.command.CommandEvent;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -31,7 +33,8 @@ public class PresencePlayer extends Command {
     @Override
     protected void execute(CommandEvent event) {
 
-        String serverId = event.getGuild().getId();
+        String guildId = event.getGuild().getId();
+        new SchemaContext().setSchema(guildId);
 
         Date date = new Date();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -58,8 +61,8 @@ public class PresencePlayer extends Command {
                     PlayerEntity playerEntity = new PlayerEntity();
                     playerEntity.setMemberid(member.getUser().getId());
                     playerEntity.setUsername(member.getUser().getName());
-                    playerEntity.setGuildname(member.getUser().getGlobalName());
-                    playerEntity.setStatus(PlayerEntity.Status.ON);
+                    playerEntity.setGuildname(guildName);
+                    playerEntity.setStatus(PlayerEntity.Status.ON.toString());
                     playerEntity.setIsguildmembrer(true);
                     playerEntity.setServer(server.get());
 
@@ -72,7 +75,7 @@ public class PresencePlayer extends Command {
                 if(member.getOnlineStatus().equals(OnlineStatus.OFFLINE)) {
 
                     PlayerEntity playerEntity = player.get();
-                    playerEntity.setStatus(PlayerEntity.Status.OFF);
+                    playerEntity.setStatus(PlayerEntity.Status.OFF.toString());
                     playerEntity.setLastoffline(new Date());
 
                     playerRepository.save(playerEntity);
@@ -91,7 +94,7 @@ public class PresencePlayer extends Command {
                         (member.getOnlineStatus().equals(OnlineStatus.UNKNOWN) && playerStatusDb)) {
 
                         PlayerEntity playerEntity = player.get();
-                        playerEntity.setStatus(PlayerEntity.Status.ON);
+                        playerEntity.setStatus(PlayerEntity.Status.ON.toString());
                         playerEntity.setLastoffline(null);
 
                         playerRepository.save(playerEntity);
@@ -100,6 +103,8 @@ public class PresencePlayer extends Command {
             });
         } catch (Exception e) {
             throw new RuntimeException(e);
+        } finally {
+            TenantContext.clear();
         }
     }
 }

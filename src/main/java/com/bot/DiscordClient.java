@@ -3,12 +3,11 @@ package com.bot;
 import com.bot.commands.PresencePlayer;
 import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
+import com.bot.commands.payment.Pay;
 import com.bot.event.Listener;
-import com.bot.mapper.PlayerMapper;
-import com.bot.mapper.ServerMapper;
-import com.bot.repository.PlayerRepository;
-import com.bot.repository.ServerRepository;
-import com.bot.utils.TESTE;
+import com.bot.mapper.*;
+import com.bot.repository.*;
+import com.bot.service.SchemaService;
 import com.bot.utils.relatorio.MetricsPlayersTxt;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
@@ -16,6 +15,7 @@ import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.sharding.DefaultShardManagerBuilder;
 import net.dv8tion.jda.api.sharding.ShardManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,12 +36,27 @@ public class DiscordClient {
     private final ServerMapper serverMapper;
     private final PlayerRepository playerRepository;
     private final PlayerMapper playerMapper;
+    private final SchemaService schemaService;
+    private final PlanRepository planRepository;
+    private final PlanMapper planMapper;
+    private final MethodRepository methodRepository;
+    private final MethodMapper methodMapper;
+    private final SubscriptionRepository subscriptionRepository;
+    private final SubscriptionMapper subscriptionMapper;
 
-    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper) {
+
+    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper, SchemaService schemaService, PlanRepository planRepository, PlanMapper planMapper, MethodRepository methodRepository, MethodMapper methodMapper, SubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper) {
         this.serverRepository = serverRepository;
         this.serverMapper = serverMapper;
         this.playerRepository = playerRepository;
         this.playerMapper = playerMapper;
+        this.schemaService = schemaService;
+        this.planRepository = planRepository;
+        this.planMapper = planMapper;
+        this.methodRepository = methodRepository;
+        this.methodMapper = methodMapper;
+        this.subscriptionRepository = subscriptionRepository;
+        this.subscriptionMapper = subscriptionMapper;
     }
 
     @Bean
@@ -67,7 +82,7 @@ public class DiscordClient {
                     )
                     .setToken(token)
                     .setShardsTotal(-1)
-                    .addEventListeners(getClient().build(), eventWaiter, new Listener())
+                    .addEventListeners(getClient().build(), eventWaiter, new Listener(playerRepository, schemaService))
                     .setStatus(OnlineStatus.ONLINE)
                     .build();
         } catch (Exception e) {
@@ -83,8 +98,8 @@ public class DiscordClient {
                 .addCommands(
                         new Version(),
                         new PresencePlayer(playerRepository, serverRepository, playerMapper),
-                        new ServerRegister(serverRepository, serverMapper),
-                        new TESTE(playerRepository)
+                        new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper),
+                        new Pay()
                 )
                 .addSlashCommands(
                         new MetricsPlayersTxt(playerRepository)

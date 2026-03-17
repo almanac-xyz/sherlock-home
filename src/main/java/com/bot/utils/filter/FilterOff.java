@@ -5,8 +5,6 @@ import com.bot.repository.PlayerRepository;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,22 +16,20 @@ public class FilterOff {
     }
 
     LocalDateTime now = LocalDateTime.now();
+    SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 
     public StringBuffer fifteenDayOff() {
 
-        LocalDateTime thirtyOneDayBefore = now.minusDays(30);
-        LocalDateTime sixteenDayBefore = now.minusDays(15);
+        LocalDateTime thirty = now.minusDays(30);
+        LocalDateTime sixteen = now.minusDays(15);
 
-        Optional<List<PlayerEntity>> playerEntityListFifteenDayOff = playerRepository.findMembersFifteenDayOff(thirtyOneDayBefore, sixteenDayBefore);
+        Optional<List<PlayerEntity>> playerEntityListFifteenDayOff = playerRepository.findMembersFifteenDayOff(thirty, sixteen);
 
         StringBuffer save = new StringBuffer();
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
-
         playerEntityListFifteenDayOff.get().forEach(player -> {
 
-            Date toDate = new Date(player.getLastoffline().getDate());
-            String dateformatted = formatter.format(toDate);
+            String dateformatted = formatter.format(player.getLastoffline());
 
             save.append(
                     "      ┃ %s │ %s │ %s │ 🔴 %s ┃\n".formatted(
@@ -48,7 +44,55 @@ public class FilterOff {
     }
 
     public StringBuffer thirtyDayOff() {
+        LocalDateTime ninety = now.minusDays(90);
+        LocalDateTime thirty = now.minusDays(30);
 
+        Optional<List<PlayerEntity>> playerEntityListThirtyDayOff = playerRepository.findMembersThirtyDayOff(ninety, thirty);
+
+        StringBuffer save = new StringBuffer();
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+
+        playerEntityListThirtyDayOff.get().forEach(player -> {
+
+            String dateformatted = formatter.format(player.getLastoffline());
+
+            save.append(
+                    "      ┃ %s │ %s │ %s │ 🔴 %s ┃\n".formatted(
+                            col(player.getUsername(), 19),
+                            col(player.getGuildname(), 18),
+                            col(dateformatted, 19),
+                            col(player.getStatus().toString(), 9)
+                    ));
+        });
+
+        return save;
+    }
+
+    public StringBuffer fiveDayOff() {
+        LocalDateTime fifteenDayBefore = now.minusDays(15);
+        LocalDateTime fiveDayDefore = now.minusDays(5);
+
+        Optional<List<PlayerEntity>> playerEntityListFiveDayOff = playerRepository.findMembersFiveDayOff(fifteenDayBefore, fiveDayDefore);
+
+        StringBuffer save = new StringBuffer();
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+
+        playerEntityListFiveDayOff.get().forEach(player -> {
+
+            String dateformatted = formatter.format(player.getLastoffline());
+
+            save.append(
+                    "      ┃ %s │ %s │ %s │ 🔴 %s ┃\n".formatted(
+                            col(player.getUsername(), 19),
+                            col(player.getGuildname(), 18),
+                            col(dateformatted, 19),
+                            col(player.getStatus().toString(), 9)
+                    ));
+        });
+
+        return save;
     }
 
     public static String col(String text, int size) {

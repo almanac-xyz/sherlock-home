@@ -40,7 +40,9 @@ public class MetricsPlayersTxt extends SlashCommand {
                     slashCommandEvent.getGuild().getName(),
                     now.toString(),
                     filterOff.thirtyDayOff(),
-                    filterOff.fifteenDayOff());
+                    filterOff.fifteenDayOff(),
+                    filterOff.fiveDayOff()
+            );
 
             bufferedWriter.write(teste);
 
@@ -53,7 +55,7 @@ public class MetricsPlayersTxt extends SlashCommand {
 
     }
 
-    public String gerarMetricas(String guildName, String data, StringBuffer thirtyDayOff, StringBuffer fifteenDayOff) {
+    public String gerarMetricas(String guildName, String data, StringBuffer thirtyDayOff, StringBuffer fifteenDayOff, StringBuffer fiveDayOff) {
         return """
        
                 ╔═══════════════════════════════════════════════════════════════════════════════╗
@@ -62,6 +64,13 @@ public class MetricsPlayersTxt extends SlashCommand {
                 ║ 🌐 Servidor : %s                                                              ║
                 ║ 🕒 Gerado em: %s                                                              ║
                 ╚═══════════════════════════════════════════════════════════════════════════════╝
+                
+                ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+                ┃ 👥 SAIU DO ROLÊ                                                               ┃
+                ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+                ┃ USERNAME            │ SERVIDOR           │ ÚLTIMO ACESSO       │ STATUS       ┃
+                ┣━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━┫
+                ┗━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━┛
                 
                 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
                 ┃ 👥 MEMBROS OFFLINE (+30 DIAS)                                                 ┃
@@ -77,6 +86,13 @@ public class MetricsPlayersTxt extends SlashCommand {
                 ┣━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━┫\n%s
                 ┗━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━┛
                 
+                ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+                ┃ 👥 MEMBROS OFFLINE (+05 DIAS)                                                 ┃
+                ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+                ┃ USERNAME            │ SERVIDOR           │ ÚLTIMO ACESSO       │ STATUS       ┃
+                ┣━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━┫\n%s
+                ┗━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━━━━┛
+                
                 ┌──────────────── SYSTEM STATUS ────────────────┐
                 │ Scan Result : COMPLETE                        │
                 │ Activity AI : ENABLED                         │
@@ -87,6 +103,6 @@ public class MetricsPlayersTxt extends SlashCommand {
                 ║  ⚙️ Almanac Metrics Engine • Premium Analytics View                           ║
                 ╚═══════════════════════════════════════════════════════════════════════════════╝
                 
-          """.formatted(guildName, data, thirtyDayOff, fifteenDayOff);
+          """.formatted(guildName, data, thirtyDayOff, fifteenDayOff, fiveDayOff);
     }
 }

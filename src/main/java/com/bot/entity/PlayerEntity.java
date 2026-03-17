@@ -1,22 +1,18 @@
 package com.bot.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.Date;
 import java.util.UUID;
 
 @Entity
 @Table(name = "player")
-@Data
 public class PlayerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
-    private UUID playerid;
+    private UUID id;
 
     private String memberid;
 
@@ -24,7 +20,7 @@ public class PlayerEntity {
 
     private String guildname;
 
-    private Status status;
+    private String status;
 
     @Column(nullable = true)
     private Date lastoffline;
@@ -32,26 +28,23 @@ public class PlayerEntity {
     private Boolean isguildmembrer;
 
     @Column(nullable = true)
-    private Date lastcheckedguildmembrer;
+    private Date leftserver;
 
     @ManyToOne
     @JoinColumn(name = "serverid")
     private ServerEntity server;
-
-    public void setLas() {
-    }
 
     public enum Status {
         OFF,
         ON
     }
 
-    public UUID getPlayerid() {
-        return playerid;
+    public UUID getId() {
+        return id;
     }
 
-    public void setPlayerid(UUID playerid) {
-        this.playerid = playerid;
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public String getMemberid() {
@@ -78,11 +71,11 @@ public class PlayerEntity {
         this.guildname = guildname;
     }
 
-    public Status getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(Status status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
@@ -102,12 +95,12 @@ public class PlayerEntity {
         this.isguildmembrer = isguildmembrer;
     }
 
-    public Date getLastcheckedguildmembrer() {
-        return lastcheckedguildmembrer;
+    public Date getLeftserver() {
+        return leftserver;
     }
 
-    public void setLastcheckedguildmembrer(Date lastcheckedguildmembrer) {
-        this.lastcheckedguildmembrer = lastcheckedguildmembrer;
+    public void setLeftserver(Date leftserver) {
+        this.leftserver = leftserver;
     }
 
     public ServerEntity getServer() {

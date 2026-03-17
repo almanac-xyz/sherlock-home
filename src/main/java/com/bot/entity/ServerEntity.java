@@ -1,30 +1,33 @@
 package com.bot.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "server")
-@Data
 public class ServerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
-    private UUID serverid;
+    private UUID id;
 
     private String guildid;
 
     private String name;
 
-    public UUID getServerid() {
-        return serverid;
+    @CreationTimestamp
+    private Instant createdat;
+
+    public UUID getId() {
+        return id;
     }
 
-    public void setServerid(UUID serverid) {
-        this.serverid = serverid;
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public String getGuildid() {
@@ -42,5 +45,12 @@ public class ServerEntity {
     public void setName(String name) {
         this.name = name;
     }
-}
 
+    public Instant getCreatedat() {
+        return createdat;
+    }
+
+    public void setCreatedat(Instant createdat) {
+        this.createdat = createdat;
+    }
+}
