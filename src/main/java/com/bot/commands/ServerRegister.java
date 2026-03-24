@@ -75,7 +75,7 @@ public class ServerRegister extends Command {
             ServerEntity server = serverMapper.toEntity(new ServerCreateReqDto(guildId, guildName));
             serverRepository.save(server);
 
-            PlanEntity plan = planMapper.toEntity(new PlanCreateReqDto("premium", 2279, PlanEntity.BillingCycle.MONTHLY));
+            PlanEntity plan = planMapper.toEntity(new PlanCreateReqDto("pro", 2279, PlanEntity.BillingCycle.MONTHLY));
             planRepository.save(plan);
 
             MethodEntity method = methodMapper.toEntity(new MethodCreateReqDto(MethodEntity.Method.PIX_QRCODE));

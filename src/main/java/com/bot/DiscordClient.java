@@ -3,19 +3,18 @@ package com.bot;
 import com.bot.commands.PresencePlayer;
 import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
-import com.bot.commands.payment.Pay;
+import com.bot.commands.payment.Payment;
 import com.bot.event.Listener;
 import com.bot.mapper.*;
 import com.bot.repository.*;
 import com.bot.service.SchemaService;
-import com.bot.utils.relatorio.MetricsPlayersTxt;
+import com.bot.utils.report.MetricsPlayersTxt;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.sharding.DefaultShardManagerBuilder;
 import net.dv8tion.jda.api.sharding.ShardManager;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -99,10 +98,10 @@ public class DiscordClient {
                         new Version(),
                         new PresencePlayer(playerRepository, serverRepository, playerMapper),
                         new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper),
-                        new Pay()
+                        new Payment()
                 )
                 .addSlashCommands(
-                        new MetricsPlayersTxt(playerRepository)
+                        new MetricsPlayersTxt(playerRepository, serverRepository, subscriptionRepository)
                 );
     }
 
