@@ -8,7 +8,7 @@ import com.bot.event.Listener;
 import com.bot.mapper.*;
 import com.bot.repository.*;
 import com.bot.service.SchemaService;
-import com.bot.utils.report.MetricsPlayersTxt;
+import com.bot.utils.report.MembrosInativos;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -31,6 +31,9 @@ public class DiscordClient {
     @Value("${bot.prefix}")
     public String prefix;
 
+    @Value("${api.abacatepay.dev}")
+    public String abacateapi;
+
     private final ServerRepository serverRepository;
     private final ServerMapper serverMapper;
     private final PlayerRepository playerRepository;
@@ -42,9 +45,10 @@ public class DiscordClient {
     private final MethodMapper methodMapper;
     private final SubscriptionRepository subscriptionRepository;
     private final SubscriptionMapper subscriptionMapper;
+    private final TransactionQrCodePixRepository transactionQrCodePixRepository;
+    private final TransactionQrCodePixMapper transactionQrCodePixMapper;
 
-
-    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper, SchemaService schemaService, PlanRepository planRepository, PlanMapper planMapper, MethodRepository methodRepository, MethodMapper methodMapper, SubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper) {
+    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper, SchemaService schemaService, PlanRepository planRepository, PlanMapper planMapper, MethodRepository methodRepository, MethodMapper methodMapper, SubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper, TransactionQrCodePixRepository transactionQrCodePixRepository, TransactionQrCodePixMapper transactionQrCodePixMapper) {
         this.serverRepository = serverRepository;
         this.serverMapper = serverMapper;
         this.playerRepository = playerRepository;
@@ -56,6 +60,8 @@ public class DiscordClient {
         this.methodMapper = methodMapper;
         this.subscriptionRepository = subscriptionRepository;
         this.subscriptionMapper = subscriptionMapper;
+        this.transactionQrCodePixRepository = transactionQrCodePixRepository;
+        this.transactionQrCodePixMapper = transactionQrCodePixMapper;
     }
 
     @Bean
@@ -97,11 +103,11 @@ public class DiscordClient {
                 .addCommands(
                         new Version(),
                         new PresencePlayer(playerRepository, serverRepository, playerMapper),
-                        new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper),
-                        new Payment()
+                        new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper)
                 )
                 .addSlashCommands(
-                        new MetricsPlayersTxt(playerRepository, serverRepository, subscriptionRepository)
+                        new MembrosInativos(playerRepository, serverRepository, subscriptionRepository),
+                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi)
                 );
     }
 

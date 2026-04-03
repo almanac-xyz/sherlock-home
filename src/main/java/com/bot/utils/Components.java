@@ -56,4 +56,52 @@ public class Components {
         return embedBuilder;
     }
 
+    public EmbedBuilder pixPaymentEmbed(String amount, String txId) {
+        EmbedBuilder embedBuilder = new EmbedBuilder();
+
+        embedBuilder.setColor(Color.decode("#00c896"));
+        embedBuilder.setAuthor("Sherlock Home • Pagamento PIX", null, "https://github.com/almanac-stack/img-pub/blob/main/IMG_9406.PNG?raw=true");
+
+        embedBuilder.setDescription(
+                "```💠 PAGAMENTO VIA PIX\n```\n" +
+                "> Escaneie o **QR Code** abaixo com o app do seu banco.\n" +
+                "> Assim que concluir, digite **!pago** para confirmarmos."
+        );
+
+        embedBuilder.setThumbnail("https://github.com/almanac-stack/img-pub/blob/main/IMG_9408.PNG?raw=true");
+
+        embedBuilder.addField(
+                "💰  Valor a pagar",
+                amount,
+                true
+        );
+
+        embedBuilder.addField(
+                "🎯  Processamento",
+                "Instantâneo • 24h por dia",
+                true
+        );
+
+        embedBuilder.addField(
+                "\u200B", "\u200B", false
+        );
+
+        embedBuilder.addField(
+                "📋  ID da transação",
+                "```" + txId + "```",
+                false
+        );
+
+        embedBuilder.addField(
+                "✅  Já pagou?",
+                ">>> Digite **!pago** neste canal para liberar seu acesso na hora.",
+                false
+        );
+
+        embedBuilder.setImage("attachment://qrcode.png");
+
+        embedBuilder.setFooter("⇱  Leia do QR Code  •  Almanac");
+
+        return embedBuilder;
+    }
 }

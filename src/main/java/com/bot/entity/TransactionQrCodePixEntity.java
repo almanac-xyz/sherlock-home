@@ -3,6 +3,7 @@ package com.bot.entity;
 
 import jakarta.persistence.*;
 
+import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.UUID;
 
@@ -23,19 +24,21 @@ public class TransactionQrCodePixEntity {
 
     private Boolean devMode;
 
-    private String method;
-
     private String brCode;
 
     private String brCodeBase64;
 
     private Integer platformFee;
 
-    private Date createdAt;
+    private OffsetDateTime createdAt;
 
-    private Date updatedAt;
+    private OffsetDateTime updatedAt;
 
-    private Date expiresAt;
+    private OffsetDateTime expiresAt;
+
+    @ManyToOne
+    @JoinColumn(name = "serverid")
+    private ServerEntity server;
 
     public UUID getId() {
         return id;
@@ -77,14 +80,6 @@ public class TransactionQrCodePixEntity {
         this.devMode = devMode;
     }
 
-    public String getMethod() {
-        return method;
-    }
-
-    public void setMethod(String method) {
-        this.method = method;
-    }
-
     public String getBrCode() {
         return brCode;
     }
@@ -109,27 +104,35 @@ public class TransactionQrCodePixEntity {
         this.platformFee = platformFee;
     }
 
-    public Date getCreatedAt() {
+    public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Date createdAt) {
+    public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
-    public Date getUpdatedAt() {
+    public OffsetDateTime getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(Date updatedAt) {
+    public void setUpdatedAt(OffsetDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
-    public Date getExpiresAt() {
+    public OffsetDateTime getExpiresAt() {
         return expiresAt;
     }
 
-    public void setExpiresAt(Date expiresAt) {
+    public void setExpiresAt(OffsetDateTime expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public ServerEntity getServer() {
+        return server;
+    }
+
+    public void setServer(ServerEntity server) {
+        this.server = server;
     }
 }

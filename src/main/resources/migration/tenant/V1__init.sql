@@ -51,3 +51,20 @@ CREATE TABLE IF NOT EXISTS subscription (
     planid                   UUID,
     CONSTRAINT fk_subscription_plan FOREIGN KEY (planid) REFERENCES plan(id)
 );
+
+CREATE TABLE IF NOT EXISTS transactionqrcodepix (
+    id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    idtransaction            VARCHAR(35),
+    amount                   INT,
+    status                   VARCHAR(12),
+    devMode                  BOOLEAN,
+    brCode                   VARCHAR(250),
+    brCodeBase64             VARCHAR(5000),
+    platformFee              INT,
+    createdAt                TIMESTAMP,
+    updatedAt                TIMESTAMP,
+    expiresAt                TIMESTAMP,
+
+    serverid                 UUID,
+    CONSTRAINT fk_subscription_server FOREIGN KEY (serverid) REFERENCES server(id)
+);

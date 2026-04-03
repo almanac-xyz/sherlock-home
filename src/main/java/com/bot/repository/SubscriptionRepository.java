@@ -11,5 +11,6 @@ import java.util.UUID;
 @Repository
 public interface SubscriptionRepository extends JpaRepository<SubscriptionEntity, UUID> {
 
-    Optional<SubscriptionEntity> findSubscriptionEntitiesByServer_Id(UUID serverId);
+    Optional<SubscriptionEntity> findByServer(ServerEntity server);
+
 }

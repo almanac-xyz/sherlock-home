@@ -13,7 +13,6 @@ import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.utils.FileUpload;
 
-import java.awt.*;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -22,14 +21,14 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.Optional;
 
-public class MetricsPlayersTxt extends SlashCommand {
+public class MembrosInativos extends SlashCommand {
 
     public final PlayerRepository playerRepository;
     private final ServerRepository serverRepository;
     public final SubscriptionRepository subscriptionRepository;
 
-    public MetricsPlayersTxt(PlayerRepository playerRepository, ServerRepository serverRepository, SubscriptionRepository subscriptionRepository) {
-        this.name = "metrics-txt";
+    public MembrosInativos(PlayerRepository playerRepository, ServerRepository serverRepository, SubscriptionRepository subscriptionRepository) {
+        this.name = "membros-inativos";
         this.playerRepository = playerRepository;
         this.serverRepository = serverRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -42,7 +41,7 @@ public class MetricsPlayersTxt extends SlashCommand {
 
         Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(slashCommandEvent.getGuild().getId());
 
-        Optional<SubscriptionEntity> subscription = subscriptionRepository.findSubscriptionEntitiesByServer_Id(server.get().getId());
+        Optional<SubscriptionEntity> subscription = subscriptionRepository.findByServer(server.get());
 
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime end = subscription.get().getCurrentperiodend();
@@ -65,7 +64,7 @@ public class MetricsPlayersTxt extends SlashCommand {
         if((subscription.get().getStatus().equals(SubscriptionEntity.Status.ACTIVE) || (subscription.get().getStatus().equals(SubscriptionEntity.Status.EXPIRED))) && now.isAfter(end)) {
 
             if(subscription.get().getStatus().equals(SubscriptionEntity.Status.ACTIVE)) {
-                Optional<SubscriptionEntity> subscriptionPro = subscriptionRepository.findSubscriptionEntitiesByServer_Id(server.get().getId());
+                Optional<SubscriptionEntity> subscriptionPro = subscriptionRepository.findByServer(server.get());
 
                 SubscriptionEntity subscriptionEntity = subscriptionPro.get();
                 subscriptionEntity.setStatus(SubscriptionEntity.Status.EXPIRED);
