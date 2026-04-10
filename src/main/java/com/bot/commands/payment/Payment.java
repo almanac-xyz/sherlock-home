@@ -122,6 +122,7 @@ public class Payment extends SlashCommand {
                     response.data().createdAt(),
                     response.data().updatedAt(),
                     response.data().expiresAt(),
+                    false,
                     server.get()
             ));
 

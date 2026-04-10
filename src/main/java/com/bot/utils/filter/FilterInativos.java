@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public class FilterOff {
+public class FilterInativos {
     public final PlayerRepository playerRepository;
 
-    public FilterOff(PlayerRepository playerRepository) {
+    public FilterInativos(PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;
     }
 

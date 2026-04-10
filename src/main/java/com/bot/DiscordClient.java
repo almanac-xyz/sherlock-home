@@ -3,12 +3,13 @@ package com.bot;
 import com.bot.commands.PresencePlayer;
 import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
+import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
 import com.bot.event.Listener;
 import com.bot.mapper.*;
 import com.bot.repository.*;
 import com.bot.service.SchemaService;
-import com.bot.utils.report.MembrosInativos;
+import com.bot.commands.audit.MembrosInativos;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
 import net.dv8tion.jda.api.OnlineStatus;
@@ -107,7 +108,8 @@ public class DiscordClient {
                 )
                 .addSlashCommands(
                         new MembrosInativos(playerRepository, serverRepository, subscriptionRepository),
-                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi)
+                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi),
+                        new Pay(transactionQrCodePixRepository, serverRepository, abacateapi)
                 );
     }
 

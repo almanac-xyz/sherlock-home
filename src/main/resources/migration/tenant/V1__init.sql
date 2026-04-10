@@ -65,6 +65,8 @@ CREATE TABLE IF NOT EXISTS transactionqrcodepix (
     updatedAt                TIMESTAMP,
     expiresAt                TIMESTAMP,
 
+    isPaid                   BOOLEAN,
+
     serverid                 UUID,
     CONSTRAINT fk_subscription_server FOREIGN KEY (serverid) REFERENCES server(id)
 );

@@ -1,4 +1,4 @@
-package com.bot.utils.report;
+package com.bot.commands.audit;
 
 import com.bot.entity.ServerEntity;
 import com.bot.entity.SubscriptionEntity;
@@ -7,7 +7,7 @@ import com.bot.repository.ServerRepository;
 import com.bot.repository.SubscriptionRepository;
 import com.bot.utils.Components;
 import com.bot.utils.SchemaContext;
-import com.bot.utils.filter.FilterOff;
+import com.bot.utils.filter.FilterInativos;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -88,7 +88,7 @@ public class MembrosInativos extends SlashCommand {
         }
 
         // <- Se está pago ->
-        FilterOff filterOff = new FilterOff(playerRepository);
+        FilterInativos filterOff = new FilterInativos(playerRepository);
 
         try {
             String temDir = System.getProperty("java.io.tmpdir");
@@ -128,7 +128,7 @@ public class MembrosInativos extends SlashCommand {
                 ╚═══════════════════════════════════════════════════════════════════════════════╝
                 
                 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-                ┃ 👥 SAIU DO ROLÊ                                                               ┃
+                ┃ 👥 MEMBROS OFFLINE (+90 DIAS)                                                 ┃
                 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
                 ┃ USERNAME            │ SERVIDOR           │ ÚLTIMO ACESSO       │ STATUS       ┃
                 ┣━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━┫

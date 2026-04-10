@@ -97,7 +97,7 @@ public class ServerRegister extends Command {
             ));
             subscriptionRepository.save(subscription);
 
-            EmbedBuilder embed = components.notice("#008000","Seu servidor " + name + " foi registrado com sucesso");
+            EmbedBuilder embed = components.notice("#008000","Seu servidor " + name + " foi registrado com sucesso.");
             event.reply(embed.build());
         } catch (Exception e) {
             System.out.println("Error in:");

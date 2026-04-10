@@ -22,7 +22,7 @@ public class TransactionQrCodePixEntity {
 
     private String status;
 
-    private Boolean devMode;
+    private boolean devMode;
 
     private String brCode;
 
@@ -35,6 +35,8 @@ public class TransactionQrCodePixEntity {
     private OffsetDateTime updatedAt;
 
     private OffsetDateTime expiresAt;
+
+    private boolean isPaid;
 
     @ManyToOne
     @JoinColumn(name = "serverid")
@@ -126,6 +128,14 @@ public class TransactionQrCodePixEntity {
 
     public void setExpiresAt(OffsetDateTime expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public Boolean getPaid() {
+        return isPaid;
+    }
+
+    public void setPaid(Boolean paid) {
+        isPaid = paid;
     }
 
     public ServerEntity getServer() {
