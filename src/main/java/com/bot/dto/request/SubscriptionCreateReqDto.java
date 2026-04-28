@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 
 public record SubscriptionCreateReqDto(
         ServerEntity server,
-        MethodEntity method,
         PlanEntity plan,
         SubscriptionEntity.Status status,
         LocalDateTime currentperiodstart,

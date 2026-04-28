@@ -7,6 +7,10 @@ import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
 
+import com.bot.dto.request.PaymentCreateReqDto;
+import com.bot.entity.*;
+import com.bot.mapper.PaymentMapper;
+import com.bot.repository.*;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -15,13 +19,7 @@ import org.springframework.web.client.RestClient;
 
 import com.bot.dto.request.TransactionQrCodePixCreateReqDto;
 import com.bot.dto.response.PixPaymentResDto;
-import com.bot.entity.ServerEntity;
-import com.bot.entity.SubscriptionEntity;
-import com.bot.entity.TransactionQrCodePixEntity;
 import com.bot.mapper.TransactionQrCodePixMapper;
-import com.bot.repository.ServerRepository;
-import com.bot.repository.SubscriptionRepository;
-import com.bot.repository.TransactionQrCodePixRepository;
 import com.bot.utils.Components;
 import com.bot.utils.SchemaContext;
 import com.jagrosh.jdautilities.command.SlashCommand;
@@ -40,16 +38,22 @@ public class Payment extends SlashCommand {
     private final TransactionQrCodePixMapper transactionQrCodePixMapper;
     private final SubscriptionRepository subscriptionRepository;
     private final String abacateapi;
+    private final PaymentMapper paymentMapper;
+    private final PaymentRepository paymentRepository;
+    private final MethodRepository methodRepository;
 
     public Payment(
         TransactionQrCodePixRepository transactionQrCodePixRepository,
-        ServerRepository serverRepository, 
-        TransactionQrCodePixMapper transactionQrCodePixMapper, 
-        SubscriptionRepository subscriptionRepository, 
-        @Value("api.abacatepay.dev") String abacateapi) {
-
+        ServerRepository serverRepository,
+        TransactionQrCodePixMapper transactionQrCodePixMapper,
+        SubscriptionRepository subscriptionRepository,
+        @Value("api.abacatepay.dev") String abacateapi,
+        PaymentMapper paymentMapper,
+        PaymentRepository paymentRepository,
+        MethodRepository methodRepository
+        ) {
         this.name = "payment";
-        
+
         this.options.add(
                 0, new OptionData(OptionType.STRING, "plan", "Selecione o plano desejado", true)
                         .addChoice("PRO - R$ 22,79 /mês", "pro")
@@ -63,10 +67,15 @@ public class Payment extends SlashCommand {
         this.transactionQrCodePixMapper = transactionQrCodePixMapper;
         this.subscriptionRepository = subscriptionRepository;
         this.abacateapi = abacateapi;
+        this.paymentMapper = paymentMapper;
+        this.paymentRepository = paymentRepository;
+        this.methodRepository = methodRepository;
     }
 
     @Override
     protected void execute(SlashCommandEvent slashCommandEvent) {
+        slashCommandEvent.deferReply(true).queue();
+
         String guildId = slashCommandEvent.getGuild().getId();
         new SchemaContext().setSchema(guildId);
 
@@ -76,16 +85,16 @@ public class Payment extends SlashCommand {
 
             String url = "https://api.abacatepay.com/v2/transparents/create";
             String accessToken = "Bearer " + abacateapi;
-            
+
             Optional<ServerEntity> serverEntity = serverRepository.findServerEntityByGuildid(guildId);
             if(!serverEntity.isPresent()) {
-                slashCommandEvent.reply("Servidor não encontrado.").setEphemeral(true).queue();
+                slashCommandEvent.getHook().editOriginal("Servidor não encontrado.").queue();
                 return;
             }
 
             Optional<SubscriptionEntity> subscriptionEntity = subscriptionRepository.findByServer(serverEntity.get());
             if(!subscriptionEntity.isPresent()) {
-                slashCommandEvent.reply("Assinatura não encontrada.").setEphemeral(true).queue();
+                slashCommandEvent.getHook().editOriginal("Assinatura não encontrada.").queue();
                 return;
             }
 
@@ -99,7 +108,6 @@ public class Payment extends SlashCommand {
             jsonObject.put("data", data);
 
             RestClient restClient = RestClient.builder().build();
-
             PixPaymentResDto response = restClient
                     .post()
                     .uri(url)
@@ -136,12 +144,22 @@ public class Payment extends SlashCommand {
             String formattedAmount = NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(amount / 100.0);
 
             Components components = new Components();
-
             EmbedBuilder embed = components.pixPaymentEmbed(formattedAmount, response.data().id());
 
-            slashCommandEvent.getChannel().sendMessageEmbeds(embed.build())
-                    .addFiles(FileUpload.fromData(qrInputStream, "qrcode.png"))
-                    .queue();
+            slashCommandEvent.getHook()
+                            .editOriginalEmbeds(embed.build())
+                            .setFiles(FileUpload.fromData(qrInputStream, "qrcode.png"))
+                            .queue();
+
+            Optional<MethodEntity> methodEntity = methodRepository.findMethodEntityByDescription(MethodEntity.Method.PIX_QRCODE);
+
+            PaymentEntity payment = new PaymentEntity();
+            payment.setServer(serverEntity.get());
+            payment.setSubscriptionEntity(subscriptionEntity.get());
+            payment.setMethod(methodEntity.get());
+            payment.setTransactionQrCodePixEntity(transactionQrCodePixEntity);
+
+            paymentRepository.save(payment);
         }
     }
 

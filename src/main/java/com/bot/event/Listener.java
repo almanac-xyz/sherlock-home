@@ -4,13 +4,17 @@ import com.bot.entity.PlayerEntity;
 import com.bot.repository.PlayerRepository;
 import com.bot.service.SchemaService;
 import com.bot.tenant.TenantContext;
+import com.bot.utils.SchemaContext;
+import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.events.GenericEvent;
 import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.events.user.update.UserUpdateOnlineStatusEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Date;
 import java.util.Optional;
 
 public class Listener implements EventListener {
@@ -26,21 +30,43 @@ public class Listener implements EventListener {
     @Override
     public void onEvent(GenericEvent event) {
         System.out.println("Listening events");
-        if(event instanceof MessageReceivedEvent) onMessage((MessageReceivedEvent) event);
+        if(event instanceof UserUpdateOnlineStatusEvent) monitorStatusMember((UserUpdateOnlineStatusEvent) event);
         if(event instanceof GuildMemberRemoveEvent) memberQuick((GuildMemberRemoveEvent) event);
         if(event instanceof GuildJoinEvent) guildJoin((GuildJoinEvent) event);
     }
 
-    private void onMessage(MessageReceivedEvent event) {
+    private void monitorStatusMember(UserUpdateOnlineStatusEvent event) {
+        String guildId = event.getGuild().getId();
+        new SchemaContext().setSchema(guildId);
 
-        if(event.getAuthor().isBot()) {
-            return;
+        try {
+            Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(event.getMember().getId());
+            boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF);
+
+            //  Deixa player OFF
+            if(event.getMember().getOnlineStatus().equals(OnlineStatus.OFFLINE) && !playerStatusDb) {
+                PlayerEntity playerEntity = player.get();
+                playerEntity.setStatus(PlayerEntity.Status.OFF.toString());
+                playerEntity.setLastoffline(new Date());
+
+                playerRepository.save(playerEntity);
+
+                return;
+            }
+
+            //  Deixa player ONLINE novamente
+            if(event.getMember().getOnlineStatus() != OnlineStatus.OFFLINE && playerStatusDb) {
+                PlayerEntity playerEntity = player.get();
+                playerEntity.setStatus(PlayerEntity.Status.ON.toString());
+                playerEntity.setLastoffline(null);
+
+                playerRepository.save(playerEntity);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            TenantContext.clear();
         }
-
-        String message = event.getMessage().getContentDisplay();
-
-        System.out.println(message);
-
     }
 
     private void memberQuick(GuildMemberRemoveEvent event) {
@@ -56,13 +82,10 @@ public class Listener implements EventListener {
     }
 
     private void guildJoin(GuildJoinEvent event) {
-
         String guildId = event.getGuild().getId();
 
         try {
-
             schemaService.createSchema(guildId);
-
         } finally {
             TenantContext.clear();
         }

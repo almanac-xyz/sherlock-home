@@ -41,11 +41,9 @@ public class PresencePlayer extends Command {
         System.out.println("Check presence " + dateFormat.format(date));
 
         try {
-
             List<Member> members = event.getGuild().getMembers();
 
             members.forEach(member -> {
-
                 Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(member.getUser().getId());
 
                 // Cadastra player
@@ -67,39 +65,7 @@ public class PresencePlayer extends Command {
                     playerEntity.setServer(server.get());
 
                     playerRepository.save(playerEntity);
-
-                    return;
                 }
-
-                //  Deixa player OFF
-                if(member.getOnlineStatus().equals(OnlineStatus.OFFLINE)) {
-
-                    PlayerEntity playerEntity = player.get();
-                    playerEntity.setStatus(PlayerEntity.Status.OFF.toString());
-                    playerEntity.setLastoffline(new Date());
-
-                    playerRepository.save(playerEntity);
-
-                    return;
-                }
-
-                boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF);
-
-                //  Deixa player ONLINE novamente
-                if((member.getOnlineStatus().equals(OnlineStatus.ONLINE) && playerStatusDb) ||
-                        (member.getOnlineStatus().equals(OnlineStatus.IDLE) && playerStatusDb) ||
-                        (member.getOnlineStatus().equals(OnlineStatus.INVISIBLE) && playerStatusDb) ||
-                        (member.getOnlineStatus().equals(OnlineStatus.DO_NOT_DISTURB) && playerStatusDb) ||
-                        (member.getOnlineStatus().equals(OnlineStatus.INVISIBLE) && playerStatusDb) ||
-                        (member.getOnlineStatus().equals(OnlineStatus.UNKNOWN) && playerStatusDb)) {
-
-                        PlayerEntity playerEntity = player.get();
-                        playerEntity.setStatus(PlayerEntity.Status.ON.toString());
-                        playerEntity.setLastoffline(null);
-
-                        playerRepository.save(playerEntity);
-                }
-
             });
         } catch (Exception e) {
             throw new RuntimeException(e);

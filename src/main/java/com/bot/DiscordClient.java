@@ -5,6 +5,8 @@ import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
 import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
+import com.bot.commands.role.AddRole;
+import com.bot.commands.role.RemoveRole;
 import com.bot.event.Listener;
 import com.bot.mapper.*;
 import com.bot.repository.*;
@@ -48,8 +50,11 @@ public class DiscordClient {
     private final SubscriptionMapper subscriptionMapper;
     private final TransactionQrCodePixRepository transactionQrCodePixRepository;
     private final TransactionQrCodePixMapper transactionQrCodePixMapper;
+    private final PaymentMapper paymentMapper;
+    private final PaymentRepository paymentRepository;
+    private final RoleRepository roleRepository;
 
-    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper, SchemaService schemaService, PlanRepository planRepository, PlanMapper planMapper, MethodRepository methodRepository, MethodMapper methodMapper, SubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper, TransactionQrCodePixRepository transactionQrCodePixRepository, TransactionQrCodePixMapper transactionQrCodePixMapper) {
+    public DiscordClient(ServerRepository serverRepository, ServerMapper serverMapper, PlayerRepository playerRepository, PlayerMapper playerMapper, SchemaService schemaService, PlanRepository planRepository, PlanMapper planMapper, MethodRepository methodRepository, MethodMapper methodMapper, SubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper, TransactionQrCodePixRepository transactionQrCodePixRepository, TransactionQrCodePixMapper transactionQrCodePixMapper, PaymentMapper paymentMapper, PaymentRepository paymentRepository, RoleRepository roleRepository) {
         this.serverRepository = serverRepository;
         this.serverMapper = serverMapper;
         this.playerRepository = playerRepository;
@@ -63,6 +68,9 @@ public class DiscordClient {
         this.subscriptionMapper = subscriptionMapper;
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
         this.transactionQrCodePixMapper = transactionQrCodePixMapper;
+        this.paymentMapper = paymentMapper;
+        this.paymentRepository = paymentRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Bean
@@ -108,8 +116,10 @@ public class DiscordClient {
                 )
                 .addSlashCommands(
                         new MembrosInativos(playerRepository, serverRepository, subscriptionRepository),
-                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi),
-                        new Pay(transactionQrCodePixRepository, serverRepository, abacateapi)
+                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi, paymentMapper, paymentRepository, methodRepository),
+                        new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository),
+                        new AddRole(roleRepository, serverRepository),
+                        new RemoveRole(roleRepository, serverRepository)
                 );
     }
 

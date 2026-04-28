@@ -1,10 +1,10 @@
 -- V1__init.sql
 
 CREATE TABLE IF NOT EXISTS server (
-    id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    guildid VARCHAR(255),
-    name    VARCHAR(255),
-    createdat TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    guildid                  VARCHAR(255),
+    name                     VARCHAR(255),
+    createdat                TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS player (
@@ -45,9 +45,6 @@ CREATE TABLE IF NOT EXISTS subscription (
     serverid                 UUID,
     CONSTRAINT fk_subscription_server FOREIGN KEY (serverid) REFERENCES server(id),
 
-    methodid                 UUID,
-    CONSTRAINT fk_subscription_method FOREIGN KEY (methodid) REFERENCES method(id),
-
     planid                   UUID,
     CONSTRAINT fk_subscription_plan FOREIGN KEY (planid) REFERENCES plan(id)
 );
@@ -68,5 +65,34 @@ CREATE TABLE IF NOT EXISTS transactionqrcodepix (
     isPaid                   BOOLEAN,
 
     serverid                 UUID,
-    CONSTRAINT fk_subscription_server FOREIGN KEY (serverid) REFERENCES server(id)
+    CONSTRAINT fk_transactionqrcodepix_server FOREIGN KEY (serverid) REFERENCES server(id)
+);
+
+CREATE TABLE IF NOT EXISTS payment (
+    id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    serverid                 UUID,
+    CONSTRAINT fk_payment_server FOREIGN KEY (serverid) REFERENCES server(id),
+
+    subscriptionsid         UUID,
+    CONSTRAINT fk_payment_subscription FOREIGN KEY (subscriptionsid) REFERENCES subscription(id),
+
+    methodid         UUID,
+    CONSTRAINT fk_payment_method FOREIGN KEY (methodid) REFERENCES method(id),
+
+    transactionid UUID,
+    CONSTRAINT fk_payment_transactionqrcodepix FOREIGN KEY (transactionid) REFERENCES transactionqrcodepix(id),
+
+    createdat                TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+Create TABLE IF NOT EXISTS role (
+    id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    roleid                   VARCHAR(35),
+
+    serverid                 UUID,
+    CONSTRAINT fk_role_server FOREIGN KEY (serverid) REFERENCES server(id),
+
+    createdat                TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

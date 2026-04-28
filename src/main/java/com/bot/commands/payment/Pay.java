@@ -2,40 +2,45 @@ package com.bot.commands.payment;
 
 import com.bot.dto.response.CheckPayResDto;
 import com.bot.entity.ServerEntity;
+import com.bot.entity.SubscriptionEntity;
 import com.bot.entity.TransactionQrCodePixEntity;
 import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
 import com.bot.repository.TransactionQrCodePixRepository;
 import com.bot.utils.Components;
 import com.bot.utils.SchemaContext;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.entities.Member;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
 public class Pay extends SlashCommand {
 
-    // validar pagamento
-    // ativar plano PRO
-
     private final TransactionQrCodePixRepository transactionQrCodePixRepository;
     private  final ServerRepository serverRepository;
     private final String abacateapi;
+    private final SubscriptionRepository subscriptionRepository;
 
     public Pay(
             TransactionQrCodePixRepository transactionQrCodePixRepository, ServerRepository serverRepository,
-            @Value("api.abacatepay.dev") String abacateapi
+            @Value("api.abacatepay.dev") String abacateapi,
+            SubscriptionRepository subscriptionRepository
     ) {
         this.name = "pay";
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
         this.serverRepository = serverRepository;
         this.abacateapi = abacateapi;
+        this.subscriptionRepository = subscriptionRepository;
     }
 
     @Override
@@ -43,12 +48,14 @@ public class Pay extends SlashCommand {
         String guildId = slashCommandEvent.getGuild().getId();
         new SchemaContext().setSchema(guildId);
 
+        Member member = slashCommandEvent.getMember();
+
+        System.out.println(member.getRoles());
+
         Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(slashCommandEvent.getGuild().getId());
 
         OffsetDateTime now = OffsetDateTime.now();
         Optional<TransactionQrCodePixEntity> transactionQrCodePix = transactionQrCodePixRepository.findTransactionQrCodePixValid(now, server.get());
-
-        System.out.println(transactionQrCodePix.get());
 
         if(transactionQrCodePix.isEmpty()) {
             Components components = new Components();
@@ -72,8 +79,48 @@ public class Pay extends SlashCommand {
                 .retrieve()
                 .body(CheckPayResDto.class);
 
-        System.out.println(response);
+        Integer amount = transactionQrCodePix.get().getAmount();
+        String formattedAmount = NumberFormat.getCurrencyInstance(new Locale("pt", "BR")).format(amount / 100.0);
 
-        // validar status se PENDING pessoa ainda não pagou
+        switch (response.data().status()) {
+            case "PAID":
+                EmbedBuilder embedPaymentConfirmed = new Components().paymentConfirmed("PRO", formattedAmount);
+                slashCommandEvent.replyEmbeds(embedPaymentConfirmed.build()).setEphemeral(true).queue();
+
+                Optional<SubscriptionEntity> subscriptionEntity = subscriptionRepository.findSubscriptionEntitiesByGuildId(guildId);
+
+                if(subscriptionEntity.isPresent()) {
+                    LocalDateTime currentperiodstart = LocalDateTime.now();
+                    LocalDateTime currentperiodend = subscriptionEntity.get().getCurrentperiodend().plusMonths(1);
+
+                    SubscriptionEntity subscription = subscriptionEntity.get();
+                    subscription.setStatus(SubscriptionEntity.Status.ACTIVE);
+                    subscription.setCurrentperiodstart(currentperiodstart);
+                    subscription.setCurrentperiodend(currentperiodend);
+
+                    subscriptionRepository.save(subscription);
+
+                    TransactionQrCodePixEntity transactionQrCodePixEntity = transactionQrCodePix.get();
+                    transactionQrCodePixEntity.setPaid(true);
+                    transactionQrCodePixEntity.setStatus("PAID");
+                    transactionQrCodePixEntity.setCreatedAt(now);
+                    transactionQrCodePixEntity.setUpdatedAt(now);
+                    transactionQrCodePixEntity.setExpiresAt(now);
+
+                    transactionQrCodePixRepository.save(transactionQrCodePixEntity);
+                }
+                break;
+            case "PENDING":
+                EmbedBuilder embedPendingPayment = new Components().pendingPayment("PRO", formattedAmount);
+                slashCommandEvent.replyEmbeds(embedPendingPayment.build()).setEphemeral(true).queue();
+                break;
+            case "CANCELLED":
+                EmbedBuilder embedCancelledPayment = new Components().cancelledPayment("PRO", formattedAmount);
+                slashCommandEvent.replyEmbeds(embedCancelledPayment.build()).setEphemeral(true).queue();
+                break;
+            default:
+                EmbedBuilder embedPaymentError = new Components().paymentError();
+                slashCommandEvent.replyEmbeds(embedPaymentError.build()).setEphemeral(true).queue();
+        }
     }
 }

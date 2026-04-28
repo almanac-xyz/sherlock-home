@@ -89,7 +89,6 @@ public class ServerRegister extends Command {
 
             SubscriptionEntity subscription = subscriptionMapper.toEntity(new SubscriptionCreateReqDto(
                     server,
-                    method,
                     plan,
                     SubscriptionEntity.Status.TRIAL,
                     currentperiodstart,

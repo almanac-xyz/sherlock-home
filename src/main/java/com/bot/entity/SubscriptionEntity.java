@@ -21,10 +21,6 @@ public class SubscriptionEntity {
     private ServerEntity server;
 
     @ManyToOne
-    @JoinColumn(name = "methodid")
-    private MethodEntity method;
-
-    @ManyToOne
     @JoinColumn(name = "planid")
     private PlanEntity plan;
 
@@ -61,14 +57,6 @@ public class SubscriptionEntity {
 
     public void setServer(ServerEntity server) {
         this.server = server;
-    }
-
-    public MethodEntity getMethod() {
-        return method;
-    }
-
-    public void setMethod(MethodEntity method) {
-        this.method = method;
     }
 
     public PlanEntity getPlan() {
