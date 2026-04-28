@@ -1,6 +1,6 @@
 package com.bot;
 
-import com.bot.commands.PresencePlayer;
+import com.bot.utils.PresencePlayer;
 import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
 import com.bot.commands.payment.Pay;
@@ -111,7 +111,6 @@ public class DiscordClient {
                 .setPrefix(prefix)
                 .addCommands(
                         new Version(),
-                        new PresencePlayer(playerRepository, serverRepository, playerMapper),
                         new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper)
                 )
                 .addSlashCommands(

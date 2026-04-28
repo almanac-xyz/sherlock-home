@@ -2,6 +2,7 @@ package com.bot.repository;
 
 import com.bot.entity.PlayerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -43,4 +44,10 @@ public interface PlayerRepository extends JpaRepository<PlayerEntity, UUID> {
             @Param("ninetyOneDayBefore") LocalDateTime ninetyOneDayBefore
     );
 
+    @Query("SELECT p.memberid FROM PlayerEntity p")
+    Optional<List<String>> findAllMemberId();
+
+    @Modifying
+    @Query("UPDATE PlayerEntity p SET p.isguildmembrer = false, p.leftserver = CURRENT_TIMESTAMP WHERE p.memberid IN :ids")
+    void markMembersAsLeft(@Param("ids") List<String> ids);
 }

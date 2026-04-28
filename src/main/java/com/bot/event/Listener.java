@@ -36,12 +36,18 @@ public class Listener implements EventListener {
     }
 
     private void monitorStatusMember(UserUpdateOnlineStatusEvent event) {
-        String guildId = event.getGuild().getId();
+        String guildId = event.getMember().getGuild().getId();
         new SchemaContext().setSchema(guildId);
 
         try {
             Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(event.getMember().getId());
-            boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF);
+            boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF.toString()); // se falso return true
+
+            System.out.println(player.get().toString());
+
+            if(player.isEmpty()) {
+                return;
+            }
 
             //  Deixa player OFF
             if(event.getMember().getOnlineStatus().equals(OnlineStatus.OFFLINE) && !playerStatusDb) {
