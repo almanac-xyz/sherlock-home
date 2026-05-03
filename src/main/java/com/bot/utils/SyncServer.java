@@ -2,11 +2,7 @@ package com.bot.utils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.bot.dto.request.MethodCreateReqDto;
@@ -97,14 +93,16 @@ public class SyncServer {
 
                 String status = PlayerEntity.Status.ON.toString();
 
+                PlayerEntity playerEntity = new PlayerEntity();
+
                 if (member.getOnlineStatus().equals(OnlineStatus.OFFLINE)) {
                     status = PlayerEntity.Status.OFF.toString();
+                    playerEntity.setLastoffline(new Date());
                 }
 
-                PlayerEntity playerEntity = new PlayerEntity();
                 playerEntity.setMemberid(member.getUser().getId());
                 playerEntity.setUsername(member.getUser().getName());
-                playerEntity.setGuildname(member.getUser().isBot() ? "isBot" : member.getUser().getName());
+                playerEntity.setGuildname(member.getUser().isBot() ? "isBot" : member.getUser().getGlobalName());
                 playerEntity.setStatus(status);
                 playerEntity.setIsguildmembrer(true);
                 playerEntity.setServer(server.get());

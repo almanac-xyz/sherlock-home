@@ -120,7 +120,7 @@ public class DiscordClient {
                         new Version()
                 )
                 .addSlashCommands(
-                        new MembrosInativos(playerRepository, serverRepository, subscriptionRepository),
+                        new MembrosInativos(playerRepository, serverRepository, subscriptionRepository, roleRepository),
                         new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi, paymentMapper, paymentRepository, methodRepository),
                         new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository),
                         new AddRole(roleRepository, serverRepository),

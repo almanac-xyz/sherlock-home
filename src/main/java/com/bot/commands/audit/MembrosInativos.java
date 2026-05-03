@@ -1,16 +1,20 @@
 package com.bot.commands.audit;
 
+import com.bot.entity.RoleEntity;
 import com.bot.entity.ServerEntity;
 import com.bot.entity.SubscriptionEntity;
 import com.bot.repository.PlayerRepository;
+import com.bot.repository.RoleRepository;
 import com.bot.repository.ServerRepository;
 import com.bot.repository.SubscriptionRepository;
 import com.bot.utils.Components;
+import com.bot.utils.Permissions;
 import com.bot.utils.SchemaContext;
 import com.bot.utils.filter.FilterInativos;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.utils.FileUpload;
 
 import java.io.BufferedWriter;
@@ -18,26 +22,57 @@ import java.io.File;
 import java.io.FileWriter;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MembrosInativos extends SlashCommand {
 
     public final PlayerRepository playerRepository;
     private final ServerRepository serverRepository;
     public final SubscriptionRepository subscriptionRepository;
+    public final RoleRepository roleRepository;
 
-    public MembrosInativos(PlayerRepository playerRepository, ServerRepository serverRepository, SubscriptionRepository subscriptionRepository) {
+    public MembrosInativos(PlayerRepository playerRepository, ServerRepository serverRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository) {
         this.name = "membros-inativos";
         this.playerRepository = playerRepository;
         this.serverRepository = serverRepository;
         this.subscriptionRepository = subscriptionRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Override
     protected void execute(SlashCommandEvent slashCommandEvent) {
+        slashCommandEvent.deferReply(true).queue();
+
         String guildId = slashCommandEvent.getGuild().getId();
         new SchemaContext().setSchema(guildId);
+
+        // Bloquear membros que não tem role para executar comando no bot
+        List<Role> memberRoles =  slashCommandEvent.getMember().getRoles();
+
+        List<RoleEntity> roles = roleRepository.findAll();
+
+        AtomicBoolean valid = new AtomicBoolean(false);
+        for (Role role : memberRoles) {
+            roles.stream().forEach(i -> {
+                if(i.getRoleid().equals(role.getId())) {
+                    valid.set(true);
+                }
+            });
+        }
+
+        Permissions permissions = new Permissions();
+
+        if(valid.get() == false && !permissions.isAdm(slashCommandEvent.getMember())) {
+            Components components = new Components();
+            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            slashCommandEvent.getHook()
+                    .editOriginalEmbeds(embed.build())
+                    .queue();
+            return;
+        }
 
         Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(slashCommandEvent.getGuild().getId());
 
@@ -56,7 +91,7 @@ public class MembrosInativos extends SlashCommand {
             Components components = new Components();
             EmbedBuilder embedBuilder = components.expiredSubscription("TRIAL", formatPricePro);
 
-            slashCommandEvent.replyEmbeds(embedBuilder.build()).setEphemeral(true).queue();
+            slashCommandEvent.getHook().editOriginalEmbeds(embedBuilder.build()).queue();
             return;
         }
 
@@ -74,7 +109,7 @@ public class MembrosInativos extends SlashCommand {
             Components components = new Components();
             EmbedBuilder embedBuilder = components.expiredSubscription("PRO", formatPricePro);
 
-            slashCommandEvent.replyEmbeds(embedBuilder.build()).setEphemeral(true).queue();
+            slashCommandEvent.getHook().editOriginalEmbeds(embedBuilder.build()).queue();
             return;
         }
 
@@ -83,7 +118,7 @@ public class MembrosInativos extends SlashCommand {
             Components components = new Components();
             EmbedBuilder embedBuilder = components.expiredSubscription("PRO", formatPricePro);
 
-            slashCommandEvent.replyEmbeds(embedBuilder.build()).setEphemeral(true).queue();
+            slashCommandEvent.getHook().editOriginalEmbeds(embedBuilder.build()).queue();
             return;
         }
 
@@ -98,7 +133,7 @@ public class MembrosInativos extends SlashCommand {
             BufferedWriter bufferedWriter = new BufferedWriter(fileWriter);
 
             // Arquivo para escrever
-            String teste = gerarMetricas(
+            String metrics = gerarMetricas(
                     slashCommandEvent.getGuild().getName(),
                     now.toString(),
                     filterOff.thirtyDayOff(),
@@ -106,11 +141,10 @@ public class MembrosInativos extends SlashCommand {
                     filterOff.fiveDayOff()
             );
 
-            bufferedWriter.write(teste);
-
+            bufferedWriter.write(metrics);
             bufferedWriter.close();
 
-            slashCommandEvent.getChannel().sendFiles(FileUpload.fromData(file, "metrics.txt")).queue();
+            slashCommandEvent.getHook().sendFiles(FileUpload.fromData(file, "metrics.txt")).queue();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
