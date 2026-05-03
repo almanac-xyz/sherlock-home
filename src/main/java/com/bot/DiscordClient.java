@@ -1,7 +1,5 @@
 package com.bot;
 
-import com.bot.utils.PresencePlayer;
-import com.bot.commands.ServerRegister;
 import com.bot.commands.Version;
 import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
@@ -36,6 +34,15 @@ public class DiscordClient {
 
     @Value("${api.abacatepay.dev}")
     public String abacateapi;
+
+    @Value("${api.resend.prod}")
+    private String resendKey;
+
+    @Value("${resend.from}")
+    private String resendFrom;
+
+    @Value("${resend.to}")
+    private String resendTo;
 
     private final ServerRepository serverRepository;
     private final ServerMapper serverMapper;
@@ -96,7 +103,7 @@ public class DiscordClient {
                     )
                     .setToken(token)
                     .setShardsTotal(-1)
-                    .addEventListeners(getClient().build(), eventWaiter, new Listener(playerRepository, schemaService))
+                    .addEventListeners(getClient().build(), eventWaiter, new Listener(playerRepository, schemaService, serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper, resendKey, resendFrom, resendTo))
                     .setStatus(OnlineStatus.ONLINE)
                     .build();
         } catch (Exception e) {
@@ -110,8 +117,7 @@ public class DiscordClient {
                 .setOwnerId(author)
                 .setPrefix(prefix)
                 .addCommands(
-                        new Version(),
-                        new ServerRegister(serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper)
+                        new Version()
                 )
                 .addSlashCommands(
                         new MembrosInativos(playerRepository, serverRepository, subscriptionRepository),

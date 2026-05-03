@@ -36,7 +36,7 @@ public class Pay extends SlashCommand {
             @Value("api.abacatepay.dev") String abacateapi,
             SubscriptionRepository subscriptionRepository
     ) {
-        this.name = "pay";
+        this.name = "pay-now";
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
         this.serverRepository = serverRepository;
         this.abacateapi = abacateapi;

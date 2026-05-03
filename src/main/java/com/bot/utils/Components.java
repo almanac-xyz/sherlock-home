@@ -65,7 +65,7 @@ public class Components {
         embedBuilder.setDescription(
                 "```💠 PAGAMENTO VIA PIX\n```\n" +
                 "> Escaneie o **QR Code** abaixo com o app do seu banco.\n" +
-                "> Assim que concluir, digite **/pay** para confirmarmos."
+                "> Assim que concluir, digite **/pay-now** para confirmarmos."
         );
 
         embedBuilder.setThumbnail("https://github.com/almanac-stack/img-pub/blob/main/IMG_9408.PNG?raw=true");
@@ -94,7 +94,7 @@ public class Components {
 
         embedBuilder.addField(
                 "✅  Já pagou?",
-                ">>> Digite **/pay** neste canal para liberar seu acesso na hora.",
+                ">>> Digite **/pay-now** neste canal para liberar seu acesso na hora.",
                 false
         );
 

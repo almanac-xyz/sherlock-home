@@ -53,6 +53,13 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
+		<!--RESEND-->
+		<dependency>
+			<groupId>com.resend</groupId>
+			<artifactId>resend-java</artifactId>
+			<version>3.1.0</version>
+		</dependency>
+
 		<!--JDA DC-->
 		<dependency>
 			<groupId>com.github.Chew</groupId>
