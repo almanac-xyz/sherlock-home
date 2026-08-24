@@ -1,3 +1,5 @@
+## sherlock-home
+
 - SALVAR payment QUANDO USUÁRIO CLICAR PARA GERAR PAGAMENTO ✅
 - APÓS PAGAMENTO SER EFETUADO, DEVO ATUALIZAR OS REGISTRO E MUDAR O PLANO DELE (+30 DIAS) ✅
 
@@ -13,3 +15,5 @@
 - Adicionar relatório de novos membros. Permitindo selecionar o período✅
 - Criar componente para centralizar essa verificação✅
 - ADICIONAR OPÇÃO PARA RECEBER EMAIL (Registar E-mail)✅
+- Configurar token de pagamentos para prod
+- Adicionar descrição em comandos de /
