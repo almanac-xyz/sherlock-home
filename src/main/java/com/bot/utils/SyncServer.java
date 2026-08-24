@@ -2,7 +2,12 @@ package com.bot.utils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.bot.dto.request.MethodCreateReqDto;
@@ -18,14 +23,17 @@ import com.bot.mapper.MethodMapper;
 import com.bot.mapper.PlanMapper;
 import com.bot.mapper.ServerMapper;
 import com.bot.mapper.SubscriptionMapper;
-import com.bot.repository.*;
+import com.bot.repository.MethodRepository;
+import com.bot.repository.PlanRepository;
+import com.bot.repository.PlayerRepository;
+import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
 import com.bot.tenant.TenantContext;
-
 import com.bot.utils.email.ResendClient;
+
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
-import org.springframework.beans.factory.annotation.Value;
 
 public class SyncServer {
 
@@ -258,7 +266,7 @@ public class SyncServer {
                     </table>
                 
                     <div style="background:#E6F1FB;border-radius:8px;padding:14px 16px;">
-                      <p style="margin:0;font-size:13px;color:#0C447C;">Trial <strong>Pro</strong> ativo por 30 dias — encerra em <strong>%s</strong>.</p>
+                      <p style="margin:0;font-size:13px;color:#0C447C;"><strong>Trial</strong> ativo por 30 dias — encerra em <strong>%s</strong>.</p>
                     </div>
                 
                   </div>

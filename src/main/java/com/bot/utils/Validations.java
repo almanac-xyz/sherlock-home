@@ -1,11 +1,9 @@
 package com.bot.utils;
 
+import java.util.Optional;
+
 import com.bot.entity.ServerEntity;
 import com.bot.repository.ServerRepository;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 public class Validations {
 

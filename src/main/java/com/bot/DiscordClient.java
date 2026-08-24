@@ -1,24 +1,43 @@
 package com.bot;
 
+import com.bot.commands.audit.MembroInativoPdf;
+import com.bot.commands.audit.MembroJoinedGuildPdf;
+import com.bot.commands.audit.MembroOutGuildPdf;
+import com.bot.commands.payment.Email;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
 import com.bot.commands.Version;
+import com.bot.commands.audit.MembroInativo;
 import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
 import com.bot.commands.role.AddRole;
 import com.bot.commands.role.RemoveRole;
 import com.bot.event.Listener;
-import com.bot.mapper.*;
-import com.bot.repository.*;
+import com.bot.mapper.MethodMapper;
+import com.bot.mapper.PaymentMapper;
+import com.bot.mapper.PlanMapper;
+import com.bot.mapper.PlayerMapper;
+import com.bot.mapper.ServerMapper;
+import com.bot.mapper.SubscriptionMapper;
+import com.bot.mapper.TransactionQrCodePixMapper;
+import com.bot.repository.MethodRepository;
+import com.bot.repository.PaymentRepository;
+import com.bot.repository.PlanRepository;
+import com.bot.repository.PlayerRepository;
+import com.bot.repository.RoleRepository;
+import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
+import com.bot.repository.TransactionQrCodePixRepository;
 import com.bot.service.SchemaService;
-import com.bot.commands.audit.MembrosInativos;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.jagrosh.jdautilities.commons.waiter.EventWaiter;
+
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.sharding.DefaultShardManagerBuilder;
 import net.dv8tion.jda.api.sharding.ShardManager;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class DiscordClient {
@@ -98,8 +117,7 @@ public class DiscordClient {
                             GatewayIntent.GUILD_PRESENCES,
                             GatewayIntent.GUILD_INVITES,
                             GatewayIntent.GUILD_VOICE_STATES,
-                            GatewayIntent.MESSAGE_CONTENT,
-                            GatewayIntent.DIRECT_MESSAGES
+                            GatewayIntent.MESSAGE_CONTENT
                     )
                     .setToken(token)
                     .setShardsTotal(-1)
@@ -120,11 +138,15 @@ public class DiscordClient {
                         new Version()
                 )
                 .addSlashCommands(
-                        new MembrosInativos(playerRepository, serverRepository, subscriptionRepository, roleRepository),
-                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi, paymentMapper, paymentRepository, methodRepository),
-                        new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository),
+                        new MembroInativo(playerRepository, serverRepository, subscriptionRepository, roleRepository),
+                        new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi, paymentRepository, methodRepository, roleRepository),
+                        new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository, roleRepository),
                         new AddRole(roleRepository, serverRepository),
-                        new RemoveRole(roleRepository, serverRepository)
+                        new RemoveRole(roleRepository, serverRepository),
+                        new MembroInativoPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new MembroOutGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new MembroJoinedGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new Email(roleRepository, serverRepository, subscriptionRepository)
                 );
     }
 

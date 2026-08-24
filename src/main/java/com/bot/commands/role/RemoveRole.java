@@ -4,7 +4,7 @@ import com.bot.entity.RoleEntity;
 import com.bot.repository.RoleRepository;
 import com.bot.repository.ServerRepository;
 import com.bot.utils.Components;
-import com.bot.utils.Permissions;
+import com.bot.utils.permissions.IsAdm;
 import com.bot.utils.SchemaContext;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
@@ -20,7 +20,6 @@ import java.util.Optional;
 public class RemoveRole extends SlashCommand {
 
     private final RoleRepository roleRepository;
-    private final ServerRepository serverRepository;
 
     public RemoveRole(RoleRepository roleRepository, ServerRepository serverRepository) {
         this.name = "remove-role-bot-permission";
@@ -31,7 +30,6 @@ public class RemoveRole extends SlashCommand {
         );
 
         this.roleRepository = roleRepository;
-        this.serverRepository = serverRepository;
     }
 
     @Override
@@ -42,10 +40,10 @@ public class RemoveRole extends SlashCommand {
         new SchemaContext().setSchema(guildId);
 
         Components components = new Components();
-        Permissions permissions = new Permissions();
+        IsAdm permissions = new IsAdm();
 
         Member member = slashCommandEvent.getMember();
-        if(!permissions.isAdm(member)) {
+        if(!permissions.isAdmin(member)) {
             EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar este comando.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())

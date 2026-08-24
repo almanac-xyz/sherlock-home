@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS server (
     id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     guildid                  VARCHAR(255),
     name                     VARCHAR(255),
+    email                    VARCHAR(255),
     createdat                TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS player (
     lastoffline              TIMESTAMP,
     isguildmembrer           BOOLEAN,
     leftserver               TIMESTAMP,
+    joinedserver             TIMESTAMP,
 
     serverid                 UUID,
     CONSTRAINT fk_player_server FOREIGN KEY (serverid) REFERENCES server(id)

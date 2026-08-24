@@ -18,8 +18,30 @@ public class FilterInativos {
     LocalDateTime now = LocalDateTime.now();
     SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 
-    public StringBuffer fifteenDayOff() {
+    public StringBuffer ninetyDayOff() {
+        LocalDateTime ninety = now.minusDays(90);
 
+        Optional<List<PlayerEntity>> playerEntityListNinetyDayOff = playerRepository.findMembersNinetyDayOff(ninety);
+
+        StringBuffer save = new StringBuffer();
+
+        playerEntityListNinetyDayOff.get().forEach(player -> {
+
+            String dateformatted = formatter.format(player.getLastoffline());
+
+            save.append(
+                    "      ┃ %s │ %s │ %s │ 🔴 %s ┃\n".formatted(
+                            col(player.getUsername(), 19),
+                            col(player.getGuildname(), 18),
+                            col(dateformatted, 19),
+                            col(player.getStatus().toString(), 9)
+                    ));
+        });
+
+        return save;
+    }
+
+    public StringBuffer fifteenDayOff() {
         LocalDateTime thirty = now.minusDays(30);
         LocalDateTime sixteen = now.minusDays(15);
 
@@ -40,7 +62,7 @@ public class FilterInativos {
                ));
             });
 
-            return save;
+        return save;
     }
 
     public StringBuffer thirtyDayOff() {

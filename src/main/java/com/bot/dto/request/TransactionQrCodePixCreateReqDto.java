@@ -1,9 +1,8 @@
 package com.bot.dto.request;
 
-import com.bot.entity.ServerEntity;
-
 import java.time.OffsetDateTime;
-import java.util.Date;
+
+import com.bot.entity.ServerEntity;
 
 public record TransactionQrCodePixCreateReqDto(
         String idtransaction,

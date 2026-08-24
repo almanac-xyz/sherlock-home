@@ -8,4 +8,7 @@ public class SchemaContext {
         TenantContext.setCurrentTenant(guildId);
     }
 
+    public void cleanContext() {
+        TenantContext.clear();
+    }
 }

@@ -1,26 +1,35 @@
 package com.bot.event;
 
+import java.util.Date;
+import java.util.Optional;
+
 import com.bot.entity.PlayerEntity;
+import com.bot.entity.ServerEntity;
 import com.bot.mapper.MethodMapper;
 import com.bot.mapper.PlanMapper;
 import com.bot.mapper.ServerMapper;
 import com.bot.mapper.SubscriptionMapper;
-import com.bot.repository.*;
+import com.bot.repository.MethodRepository;
+import com.bot.repository.PlanRepository;
+import com.bot.repository.PlayerRepository;
+import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
 import com.bot.service.SchemaService;
 import com.bot.tenant.TenantContext;
-import com.bot.utils.SyncServer;
 import com.bot.utils.SchemaContext;
+import com.bot.utils.SyncServer;
+
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.events.GenericEvent;
 import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
 import net.dv8tion.jda.api.events.guild.GuildReadyEvent;
+import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
+import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.user.update.UserUpdateOnlineStatusEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
-import org.springframework.beans.factory.annotation.Value;
-
-import java.util.Date;
-import java.util.Optional;
+import net.dv8tion.jda.api.interactions.modals.ModalInteraction;
+import org.hibernate.internal.util.StringHelper;
 
 public class Listener implements EventListener {
 
@@ -76,6 +85,33 @@ public class Listener implements EventListener {
         if(event instanceof UserUpdateOnlineStatusEvent) monitorStatusMember((UserUpdateOnlineStatusEvent) event);
         if(event instanceof GuildMemberRemoveEvent) memberQuick((GuildMemberRemoveEvent) event);
         if(event instanceof GuildJoinEvent) guildJoin((GuildJoinEvent) event);
+        if(event instanceof GuildMemberJoinEvent) guildMemberJoinEvent((GuildMemberJoinEvent) event);
+        if(event instanceof ModalInteractionEvent) onModalInteraction((ModalInteractionEvent) event);
+    }
+
+    private void onModalInteraction(ModalInteractionEvent event) {
+
+        if(event.getModalId().equals("register-email-modal")) {
+            String email = event.getValue("email-input").getAsString();
+
+            if (!email.matches("^[\\w.+-]+@[\\w-]+\\.[a-zA-Z]{2,}$")) {
+                event.reply("Email inválido, tente novamente.").setEphemeral(true).queue();
+                return;
+            }
+
+            String guildId = event.getGuild().getId();
+            new SchemaContext().setSchema(guildId);
+
+            Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(event.getGuild().getId());
+
+            if(server.isEmpty()) return;
+
+            ServerEntity serverEntity = server.get();
+            serverEntity.setEmail(email);
+            serverRepository.save(serverEntity);
+
+            event.reply("Email registrado com sucesso: " + email).setEphemeral(true).queue();
+        }
     }
 
     // Quando bot entrar
@@ -91,6 +127,36 @@ public class Listener implements EventListener {
         } finally {
             TenantContext.clear();
         }
+    }
+
+    private void guildMemberJoinEvent(GuildMemberJoinEvent event) {
+        String guildId = event.getMember().getGuild().getId();
+        new SchemaContext().setSchema(guildId);
+
+        Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(event.getMember().getId());
+
+        if(player.isPresent()) {
+
+            PlayerEntity playerEntity = player.get();
+            playerEntity.setStatus(PlayerEntity.Status.ON.toString());
+            playerEntity.setJoinedserver(new Date());
+            playerEntity.setIsguildmembrer(true);
+
+            playerRepository.save(playerEntity);
+            return;
+        }
+
+        Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(guildId);
+        PlayerEntity playerEntity = new PlayerEntity();
+
+        playerEntity.setMemberid(event.getMember().getId());
+        playerEntity.setUsername(event.getMember().getUser().getName());
+        playerEntity.setGuildname(event.getUser().isBot() ? "isBot" : event.getMember().getUser().getGlobalName());
+        playerEntity.setStatus(PlayerEntity.Status.ON.toString());
+        playerEntity.setIsguildmembrer(true);
+        playerEntity.setServer(server.get());
+
+        playerRepository.save(playerEntity);
     }
 
     // Quando ligar o bot
@@ -112,7 +178,7 @@ public class Listener implements EventListener {
         new SchemaContext().setSchema(guildId);
 
         try {
-            Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(event.getMember().getId());
+            Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(event.getMember().getId());
             boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF.toString()); // se falso return true
 
             System.out.println(player.get().toString());
@@ -149,14 +215,21 @@ public class Listener implements EventListener {
 
     // Quando membro sair
     private void memberQuick(GuildMemberRemoveEvent event) {
-        Optional<PlayerEntity> player = playerRepository.findPlayerEntityByMemberid(event.getUser().getId());
+        String guildId = event.getMember().getGuild().getId();
+        new SchemaContext().setSchema(guildId);
 
-//        if(player.isEmpty()) {
-//
-//            player.get();
-//            playerRepository.save(player)
-//
-//        }
+        Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(event.getMember().getId());
+
+        if(player.isPresent()) {
+
+            PlayerEntity playerEntity = player.get();
+            playerEntity.setStatus(PlayerEntity.Status.OFF.toString());
+            playerEntity.setLeftserver(new Date());
+            playerEntity.setIsguildmembrer(false);
+
+            playerRepository.save(playerEntity);
+
+        }
 
     }
 

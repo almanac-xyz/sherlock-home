@@ -1,27 +1,30 @@
 package com.bot.commands.payment;
 
-import com.bot.dto.response.CheckPayResDto;
-import com.bot.entity.ServerEntity;
-import com.bot.entity.SubscriptionEntity;
-import com.bot.entity.TransactionQrCodePixEntity;
-import com.bot.repository.ServerRepository;
-import com.bot.repository.SubscriptionRepository;
-import com.bot.repository.TransactionQrCodePixRepository;
-import com.bot.utils.Components;
-import com.bot.utils.SchemaContext;
-import com.jagrosh.jdautilities.command.SlashCommand;
-import com.jagrosh.jdautilities.command.SlashCommandEvent;
-import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.Member;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Locale;
 import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import com.bot.dto.response.CheckPayResDto;
+import com.bot.entity.ServerEntity;
+import com.bot.entity.SubscriptionEntity;
+import com.bot.entity.TransactionQrCodePixEntity;
+import com.bot.repository.RoleRepository;
+import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
+import com.bot.repository.TransactionQrCodePixRepository;
+import com.bot.utils.Components;
+import com.bot.utils.SchemaContext;
+import com.bot.utils.permissions.HasPermission;
+import com.jagrosh.jdautilities.command.SlashCommand;
+import com.jagrosh.jdautilities.command.SlashCommandEvent;
+
+import net.dv8tion.jda.api.EmbedBuilder;
 
 @Service
 public class Pay extends SlashCommand {
@@ -30,17 +33,19 @@ public class Pay extends SlashCommand {
     private  final ServerRepository serverRepository;
     private final String abacateapi;
     private final SubscriptionRepository subscriptionRepository;
+    private final RoleRepository roleRepository;
 
     public Pay(
             TransactionQrCodePixRepository transactionQrCodePixRepository, ServerRepository serverRepository,
             @Value("api.abacatepay.dev") String abacateapi,
-            SubscriptionRepository subscriptionRepository
+            SubscriptionRepository subscriptionRepository, RoleRepository roleRepository
     ) {
         this.name = "pay-now";
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
         this.serverRepository = serverRepository;
         this.abacateapi = abacateapi;
         this.subscriptionRepository = subscriptionRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Override
@@ -48,9 +53,14 @@ public class Pay extends SlashCommand {
         String guildId = slashCommandEvent.getGuild().getId();
         new SchemaContext().setSchema(guildId);
 
-        Member member = slashCommandEvent.getMember();
+        HasPermission hasPermission = new HasPermission(roleRepository, serverRepository, subscriptionRepository);
 
-        System.out.println(member.getRoles());
+        if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
+            Components components = new Components();
+            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
+            return;
+        }
 
         Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(slashCommandEvent.getGuild().getId());
 

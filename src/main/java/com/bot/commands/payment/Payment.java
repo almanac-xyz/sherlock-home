@@ -7,10 +7,6 @@ import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
 
-import com.bot.dto.request.PaymentCreateReqDto;
-import com.bot.entity.*;
-import com.bot.mapper.PaymentMapper;
-import com.bot.repository.*;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -19,9 +15,21 @@ import org.springframework.web.client.RestClient;
 
 import com.bot.dto.request.TransactionQrCodePixCreateReqDto;
 import com.bot.dto.response.PixPaymentResDto;
+import com.bot.entity.MethodEntity;
+import com.bot.entity.PaymentEntity;
+import com.bot.entity.ServerEntity;
+import com.bot.entity.SubscriptionEntity;
+import com.bot.entity.TransactionQrCodePixEntity;
 import com.bot.mapper.TransactionQrCodePixMapper;
+import com.bot.repository.MethodRepository;
+import com.bot.repository.PaymentRepository;
+import com.bot.repository.RoleRepository;
+import com.bot.repository.ServerRepository;
+import com.bot.repository.SubscriptionRepository;
+import com.bot.repository.TransactionQrCodePixRepository;
 import com.bot.utils.Components;
 import com.bot.utils.SchemaContext;
+import com.bot.utils.permissions.HasPermission;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
 
@@ -38,20 +46,19 @@ public class Payment extends SlashCommand {
     private final TransactionQrCodePixMapper transactionQrCodePixMapper;
     private final SubscriptionRepository subscriptionRepository;
     private final String abacateapi;
-    private final PaymentMapper paymentMapper;
     private final PaymentRepository paymentRepository;
     private final MethodRepository methodRepository;
+    private final RoleRepository roleRepository;
 
     public Payment(
-        TransactionQrCodePixRepository transactionQrCodePixRepository,
-        ServerRepository serverRepository,
-        TransactionQrCodePixMapper transactionQrCodePixMapper,
-        SubscriptionRepository subscriptionRepository,
-        @Value("api.abacatepay.dev") String abacateapi,
-        PaymentMapper paymentMapper,
-        PaymentRepository paymentRepository,
-        MethodRepository methodRepository
-        ) {
+            TransactionQrCodePixRepository transactionQrCodePixRepository,
+            ServerRepository serverRepository,
+            TransactionQrCodePixMapper transactionQrCodePixMapper,
+            SubscriptionRepository subscriptionRepository,
+            @Value("api.abacatepay.dev") String abacateapi,
+            PaymentRepository paymentRepository,
+            MethodRepository methodRepository, RoleRepository roleRepository
+    ) {
         this.name = "payment";
 
         this.options.add(
@@ -67,9 +74,9 @@ public class Payment extends SlashCommand {
         this.transactionQrCodePixMapper = transactionQrCodePixMapper;
         this.subscriptionRepository = subscriptionRepository;
         this.abacateapi = abacateapi;
-        this.paymentMapper = paymentMapper;
         this.paymentRepository = paymentRepository;
         this.methodRepository = methodRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Override
@@ -78,6 +85,15 @@ public class Payment extends SlashCommand {
 
         String guildId = slashCommandEvent.getGuild().getId();
         new SchemaContext().setSchema(guildId);
+
+        HasPermission hasPermission = new HasPermission(roleRepository, serverRepository, subscriptionRepository);
+
+        if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
+            Components components = new Components();
+            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
+            return;
+        }
 
         String method = slashCommandEvent.optString("method");
 

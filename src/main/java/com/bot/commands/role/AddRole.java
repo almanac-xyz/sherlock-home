@@ -5,7 +5,7 @@ import com.bot.entity.ServerEntity;
 import com.bot.repository.RoleRepository;
 import com.bot.repository.ServerRepository;
 import com.bot.utils.Components;
-import com.bot.utils.Permissions;
+import com.bot.utils.permissions.IsAdm;
 import com.bot.utils.SchemaContext;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
@@ -43,10 +43,10 @@ public class AddRole extends SlashCommand {
         new SchemaContext().setSchema(guildId);
 
         Components components = new Components();
-        Permissions permissions = new Permissions();
+        IsAdm permissions = new IsAdm();
 
         Member member = slashCommandEvent.getMember();
-        if(!permissions.isAdm(member)) {
+        if(!permissions.isAdmin(member)) {
             EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())

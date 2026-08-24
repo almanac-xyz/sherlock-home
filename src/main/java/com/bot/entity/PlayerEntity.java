@@ -28,6 +28,9 @@ public class PlayerEntity {
     private Boolean isguildmembrer;
 
     @Column(nullable = true)
+    private Date joinedserver;
+
+    @Column(nullable = true)
     private Date leftserver;
 
     @ManyToOne
@@ -93,6 +96,14 @@ public class PlayerEntity {
 
     public void setIsguildmembrer(Boolean isguildmembrer) {
         this.isguildmembrer = isguildmembrer;
+    }
+
+    public Date getJoinedserver() {
+        return joinedserver;
+    }
+
+    public void setJoinedserver(Date joinedserver) {
+        this.joinedserver = joinedserver;
     }
 
     public Date getLeftserver() {

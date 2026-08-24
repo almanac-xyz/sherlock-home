@@ -19,6 +19,9 @@ public class ServerEntity {
 
     private String name;
 
+    @Column(nullable = true)
+    private String email;
+
     @CreationTimestamp
     private Instant createdat;
 
@@ -44,6 +47,14 @@ public class ServerEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Instant getCreatedat() {
