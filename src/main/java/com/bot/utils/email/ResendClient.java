@@ -20,7 +20,7 @@ public class ResendClient {
         try {
             CreateEmailResponse data = resend.emails().send(params);
 
-            System.out.println(data.toString());
+            System.out.println("Email enviado com sucesso.");
         } catch (Exception e) {
             e.printStackTrace();
         }

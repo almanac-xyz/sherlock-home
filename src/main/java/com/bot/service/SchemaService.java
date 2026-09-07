@@ -17,7 +17,7 @@ public class SchemaService {
         Flyway flyway = Flyway.configure()
                 .dataSource(dataSource)
                 .schemas(schema)
-                .locations("filesystem:src/main/resources/migration/tenant")
+                .locations("classpath:db/migration")
                 .load();
         flyway.migrate();
     }
