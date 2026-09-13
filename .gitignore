@@ -32,5 +32,8 @@ build/
 .vscode/
 
 application.properties
+application.properties.prod
+
+docker-compose.prod.yaml
 
 README.md

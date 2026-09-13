@@ -4,17 +4,17 @@ import com.bot.commands.audit.MembroInativoPdf;
 import com.bot.commands.audit.MembroJoinedGuildPdf;
 import com.bot.commands.audit.MembroOutGuildPdf;
 import com.bot.commands.payment.Email;
+import net.dv8tion.jda.api.entities.Activity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.bot.commands.Version;
-import com.bot.commands.audit.MembroInativo;
 import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
 import com.bot.commands.role.AddRole;
 import com.bot.commands.role.RemoveRole;
-import com.bot.event.Listener;
+import com.bot.event.Event;
 import com.bot.mapper.MethodMapper;
 import com.bot.mapper.PaymentMapper;
 import com.bot.mapper.PlanMapper;
@@ -62,6 +62,9 @@ public class DiscordClient {
 
     @Value("${resend.to}")
     private String resendTo;
+
+    @Value("${bot.version}")
+    private String version;
 
     private final ServerRepository serverRepository;
     private final ServerMapper serverMapper;
@@ -121,7 +124,8 @@ public class DiscordClient {
                     )
                     .setToken(token)
                     .setShardsTotal(-1)
-                    .addEventListeners(getClient().build(), eventWaiter, new Listener(playerRepository, schemaService, serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper, resendKey, resendFrom, resendTo))
+                    .setActivity(Activity.listening("teste"))
+                    .addEventListeners(getClient().build(), eventWaiter, new Event(playerRepository, schemaService, serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper, resendKey, resendFrom, resendTo))
                     .setStatus(OnlineStatus.ONLINE)
                     .build();
         } catch (Exception e) {
@@ -135,10 +139,10 @@ public class DiscordClient {
                 .setOwnerId(author)
                 .setPrefix(prefix)
                 .addCommands(
-                        new Version()
+                        new Version(version)
                 )
                 .addSlashCommands(
-                        new MembroInativo(playerRepository, serverRepository, subscriptionRepository, roleRepository),
+                        new Version(version),
                         new Payment(transactionQrCodePixRepository, serverRepository, transactionQrCodePixMapper, subscriptionRepository, abacateapi, paymentRepository, methodRepository, roleRepository),
                         new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository, roleRepository),
                         new AddRole(roleRepository, serverRepository),

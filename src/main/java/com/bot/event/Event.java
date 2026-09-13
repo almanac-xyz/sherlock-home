@@ -28,10 +28,8 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.user.update.UserUpdateOnlineStatusEvent;
 import net.dv8tion.jda.api.hooks.EventListener;
-import net.dv8tion.jda.api.interactions.modals.ModalInteraction;
-import org.hibernate.internal.util.StringHelper;
 
-public class Listener implements EventListener {
+public class Event implements EventListener {
 
     private final PlayerRepository playerRepository;
     private final SchemaService schemaService;
@@ -48,7 +46,7 @@ public class Listener implements EventListener {
     private final String resendFrom;
     private final String resendTo;
 
-    public Listener(
+    public Event(
             PlayerRepository playerRepository,
             SchemaService schemaService,
             ServerRepository serverRepository,
@@ -181,7 +179,7 @@ public class Listener implements EventListener {
             Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(event.getMember().getId());
             boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF.toString()); // se falso return true
 
-            System.out.println(player.get().toString());
+            System.out.println("Status de " + player.get().getUsername() + " " + event.getMember().getOnlineStatus());
 
             if(player.isEmpty()) {
                 return;

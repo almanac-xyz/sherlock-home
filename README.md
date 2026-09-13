@@ -17,3 +17,8 @@
 - ADICIONAR OPÇÃO PARA RECEBER EMAIL (Registar E-mail)✅
 - Configurar token de pagamentos para prod
 - Adicionar descrição em comandos de /
+
+
+## Bugs:
+
+- ✅ Quando bot está off (caso membro fique online). Ele permanece off. Mesmo que o membro fique online depois.

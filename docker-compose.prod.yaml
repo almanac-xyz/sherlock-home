@@ -1,0 +1,39 @@
+services:
+  sherlock-db:
+    container_name: sherlock-db
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sherlockprod
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bot
+
+  sherlock-home:
+      image: sherlock-home
+      build: .
+      container_name: sherlock-home
+      restart: always
+      depends_on:
+        - sherlock-db
+      ports:
+        - 8080:8080
+      networks:
+          - bot
+
+volumes:
+  pgdata: {}
+
+networks:
+  bot:
+    name: botNetwork

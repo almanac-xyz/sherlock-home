@@ -1,0 +1,29 @@
+spring.application.name=bot
+
+# ---------- BOT ---------- ---------- ----------
+
+bot.token=MTU0MTk2NjI3OTM2MTk1NzkyOQ.GQQrs5.bYA7_ZDp-syuY992t4iBVCXGckLD7FGb0g7NTA
+bot.author=460662308402757633l
+bot.prefix=!
+
+bot.version=1.0.0
+
+# ---------- DATABASE ---------- ---------- ----------
+
+spring.datasource.url=jdbc:postgresql://sherlock-db:5432/sherlockprod
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=true
+
+spring.jpa.properties.hibernate.jdbc.batch_size=500
+spring.jpa.properties.hibernate.order_inserts=true
+
+# Abacatepay
+
+api.abacatepay.dev=abc_dev_LBchtr0KMsj3zQF6gEqRLJku
+
+api.resend.prod=re_Uf8egiE6_DLYauZZ5miacQ5xEaoShuSeC
+resend.from=noreply@almanac.xyz.br
+resend.to=fantecelle.dev@gmail.com

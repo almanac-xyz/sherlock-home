@@ -97,7 +97,37 @@ public class SyncServer {
 
             List<PlayerEntity> toSave = new ArrayList<>();
             for (Member member : members) {
-                if (existingSet.contains(member.getUser().getId())) continue;
+                if (existingSet.contains(member.getUser().getId()))  {
+                    Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(member.getId());
+
+                    PlayerEntity.Status playerStatusCurrent;
+
+                    playerStatusCurrent = PlayerEntity.Status.OFF;
+
+                    if(!member.getOnlineStatus().equals(OnlineStatus.OFFLINE)) {
+                        playerStatusCurrent = PlayerEntity.Status.ON;
+                    }
+
+                    if(!playerStatusCurrent.toString().equals(player.get().getStatus())) {
+                        switch (playerStatusCurrent) {
+                            case ON -> {
+                                PlayerEntity playerEntity = player.get();
+                                playerEntity.setStatus(PlayerEntity.Status.ON.toString());
+                                playerEntity.setLastoffline(null);
+
+                                playerRepository.save(playerEntity);
+                            }
+                            case OFF -> {
+                                PlayerEntity playerEntity = player.get();
+                                playerEntity.setStatus(PlayerEntity.Status.OFF.toString());
+                                playerEntity.setLastoffline(new Date());
+
+                                playerRepository.save(playerEntity);
+                            }
+                        }
+                    }
+                    continue;
+                };
 
                 String status = PlayerEntity.Status.ON.toString();
 
