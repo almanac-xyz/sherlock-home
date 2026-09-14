@@ -16,6 +16,7 @@ import com.bot.repository.ServerRepository;
 import com.bot.repository.SubscriptionRepository;
 import com.bot.service.SchemaService;
 import com.bot.tenant.TenantContext;
+import com.bot.utils.LoggerTemplate;
 import com.bot.utils.SchemaContext;
 import com.bot.utils.SyncServer;
 
@@ -45,6 +46,8 @@ public class Event implements EventListener {
     private final String resendKey;
     private final String resendFrom;
     private final String resendTo;
+
+    LoggerTemplate loggerTemplate = new LoggerTemplate();
 
     public Event(
             PlayerRepository playerRepository,
@@ -155,6 +158,8 @@ public class Event implements EventListener {
         playerEntity.setServer(server.get());
 
         playerRepository.save(playerEntity);
+
+        loggerTemplate.playerJoin(event);
     }
 
     // Quando ligar o bot
@@ -165,6 +170,7 @@ public class Event implements EventListener {
         try {
             SyncServer presencePlayer = new SyncServer(playerRepository, serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper, resendKey, resendFrom, resendTo);
             presencePlayer.syncExistingMembers(event.getGuild());
+            loggerTemplate.guildReady(event.getGuild());
         } finally {
             TenantContext.clear();
         }
@@ -179,8 +185,6 @@ public class Event implements EventListener {
             Optional<PlayerEntity> player = playerRepository.findPlayerEntityBymemberid(event.getMember().getId());
             boolean playerStatusDb = player.get().getStatus().equals(PlayerEntity.Status.OFF.toString()); // se falso return true
 
-            System.out.println("Status de " + player.get().getUsername() + " " + event.getMember().getOnlineStatus());
-
             if(player.isEmpty()) {
                 return;
             }
@@ -192,7 +196,7 @@ public class Event implements EventListener {
                 playerEntity.setLastoffline(new Date());
 
                 playerRepository.save(playerEntity);
-
+                loggerTemplate.statusUpdate(PlayerEntity.Status.ON.toString(), PlayerEntity.Status.OFF.toString(), event);
                 return;
             }
 
@@ -203,6 +207,7 @@ public class Event implements EventListener {
                 playerEntity.setLastoffline(null);
 
                 playerRepository.save(playerEntity);
+                loggerTemplate.statusUpdate(PlayerEntity.Status.OFF.toString(), PlayerEntity.Status.ON.toString(), event);
             }
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -229,6 +234,7 @@ public class Event implements EventListener {
 
         }
 
+        loggerTemplate.playerRemove(event);
     }
 
 }

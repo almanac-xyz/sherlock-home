@@ -124,7 +124,6 @@ public class DiscordClient {
                     )
                     .setToken(token)
                     .setShardsTotal(-1)
-                    .setActivity(Activity.listening("teste"))
                     .addEventListeners(getClient().build(), eventWaiter, new Event(playerRepository, schemaService, serverRepository, serverMapper, planRepository, planMapper, methodRepository, methodMapper, subscriptionRepository, subscriptionMapper, resendKey, resendFrom, resendTo))
                     .setStatus(OnlineStatus.ONLINE)
                     .build();

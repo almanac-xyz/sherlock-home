@@ -109,6 +109,9 @@ public class SyncServer {
                     }
 
                     if(!playerStatusCurrent.toString().equals(player.get().getStatus())) {
+
+                        LoggerTemplate loggerTemplate = new LoggerTemplate();
+
                         switch (playerStatusCurrent) {
                             case ON -> {
                                 PlayerEntity playerEntity = player.get();
@@ -116,6 +119,8 @@ public class SyncServer {
                                 playerEntity.setLastoffline(null);
 
                                 playerRepository.save(playerEntity);
+
+                                loggerTemplate.statusResolve(PlayerEntity.Status.OFF.toString(), PlayerEntity.Status.ON.toString(), member);
                             }
                             case OFF -> {
                                 PlayerEntity playerEntity = player.get();
@@ -123,6 +128,8 @@ public class SyncServer {
                                 playerEntity.setLastoffline(new Date());
 
                                 playerRepository.save(playerEntity);
+
+                                loggerTemplate.statusResolve(PlayerEntity.Status.ON.toString(), PlayerEntity.Status.OFF.toString(), member);
                             }
                         }
                     }
