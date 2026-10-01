@@ -1,6 +1,5 @@
-package com.bot.commands.payment;
+package com.bot.commands.common;
 
-import com.bot.entity.ServerEntity;
 import com.bot.repository.RoleRepository;
 import com.bot.repository.ServerRepository;
 import com.bot.repository.SubscriptionRepository;
@@ -10,18 +9,10 @@ import com.bot.utils.permissions.HasPermission;
 import com.jagrosh.jdautilities.command.SlashCommand;
 import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.components.Component;
-import net.dv8tion.jda.api.components.ModalTopLevelComponent;
-import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.label.Label;
-import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
-import net.dv8tion.jda.api.interactions.modals.ModalInteraction;
 import net.dv8tion.jda.api.modals.Modal;
-
-import java.util.List;
-import java.util.Optional;
 
 public class Email extends SlashCommand {
 
@@ -30,7 +21,8 @@ public class Email extends SlashCommand {
     private final SubscriptionRepository subscriptionRepository;
 
     public Email(RoleRepository roleRepository, ServerRepository serverRepository, SubscriptionRepository subscriptionRepository) {
-        this.name = "register-email-server";
+        this.name = "set-server-email";
+        this.help = "Opens a form to register the server's email to receive notifications.";
         this.roleRepository = roleRepository;
         this.serverRepository = serverRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -45,7 +37,7 @@ public class Email extends SlashCommand {
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
             Components components = new Components();
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
@@ -57,7 +49,7 @@ public class Email extends SlashCommand {
                 .setMaxLength(100)
                 .build();
 
-        Modal modal = Modal.create("register-email-modal", "Registrar Email")
+        Modal modal = Modal.create("register-email-modal", "Register Email for Notifications")
                 .addComponents(Label.of("Email", emailInput))
                 .build();
 

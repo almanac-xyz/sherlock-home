@@ -1,6 +1,6 @@
-package com.bot.commands.audit;
+package com.bot.commands.reports;
 
-import com.bot.commands.audit.color.Theme;
+import com.bot.commands.reports.color.Theme;
 import com.bot.entity.PlayerEntity;
 import com.bot.entity.SubscriptionEntity;
 import com.bot.repository.PlayerRepository;
@@ -34,15 +34,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
-public class MembroOutGuildPdf extends SlashCommand {
+public class MemberOutGuildPdf extends SlashCommand {
 
     private final PlayerRepository playerRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final RoleRepository roleRepository;
     private final ServerRepository serverRepository;
 
-    public MembroOutGuildPdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
-        this.name = "pdf-membros-sairam";
+    public MemberOutGuildPdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
+        this.name = "pdf-members-left";
+        this.help = "Generates a PDF report of members who left the server.";
         this.playerRepository = playerRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.roleRepository = roleRepository;
@@ -60,7 +61,7 @@ public class MembroOutGuildPdf extends SlashCommand {
         HasPermission hasPermission = new HasPermission(roleRepository, serverRepository, subscriptionRepository);
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
@@ -79,7 +80,7 @@ public class MembroOutGuildPdf extends SlashCommand {
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm");
 
             String tempDir = System.getProperty("java.io.tmpdir");
-            File outputFile = new File(tempDir, guildId + "_" + System.currentTimeMillis() + "_saidas.pdf");
+            File outputFile = new File(tempDir, guildId + "_" + System.currentTimeMillis() + "_left.pdf");
 
             Document document = new Document(PageSize.A4, 45, 45, 22, 40);
             PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(outputFile));
@@ -112,14 +113,14 @@ public class MembroOutGuildPdf extends SlashCommand {
 
             File finalOutputFile = outputFile;
             slashCommandEvent.getHook()
-                    .sendFiles(FileUpload.fromData(finalOutputFile, "membros_sairam.pdf"))
+                    .sendFiles(FileUpload.fromData(finalOutputFile, "members_left.pdf"))
                     .queue(
                             success -> deleteQuietly(finalOutputFile),
                             error -> {
                                 deleteQuietly(finalOutputFile);
                             });
         } catch (Exception e) {
-            slashCommandEvent.getHook().sendMessage("❌ Ocorreu um erro ao gerar o relatório.").queue();
+            slashCommandEvent.getHook().sendMessage("❌ An error occurred while generating the report.").queue();
             throw new RuntimeException(e);
         } finally {
             TenantContext.clear();

@@ -1,15 +1,16 @@
 package com.bot;
 
-import com.bot.commands.audit.MembroInativoPdf;
-import com.bot.commands.audit.MembroJoinedGuildPdf;
-import com.bot.commands.audit.MembroOutGuildPdf;
-import com.bot.commands.payment.Email;
-import net.dv8tion.jda.api.entities.Activity;
+import com.bot.commands.common.Help;
+import com.bot.commands.common.Status;
+import com.bot.commands.reports.MemberInactivePdf;
+import com.bot.commands.reports.MemberJoinedGuildPdf;
+import com.bot.commands.reports.MemberOutGuildPdf;
+import com.bot.commands.common.Email;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.bot.commands.Version;
+import com.bot.commands.common.Version;
 import com.bot.commands.payment.Pay;
 import com.bot.commands.payment.Payment;
 import com.bot.commands.role.AddRole;
@@ -146,10 +147,12 @@ public class DiscordClient {
                         new Pay(transactionQrCodePixRepository, serverRepository, abacateapi, subscriptionRepository, roleRepository),
                         new AddRole(roleRepository, serverRepository),
                         new RemoveRole(roleRepository, serverRepository),
-                        new MembroInativoPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
-                        new MembroOutGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
-                        new MembroJoinedGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
-                        new Email(roleRepository, serverRepository, subscriptionRepository)
+                        new MemberInactivePdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new MemberOutGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new MemberJoinedGuildPdf(playerRepository, subscriptionRepository, roleRepository, serverRepository),
+                        new Email(roleRepository, serverRepository, subscriptionRepository),
+                        new Help(),
+                        new Status(roleRepository, subscriptionRepository, serverRepository)
                 );
     }
 

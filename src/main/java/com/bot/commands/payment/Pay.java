@@ -41,6 +41,7 @@ public class Pay extends SlashCommand {
             SubscriptionRepository subscriptionRepository, RoleRepository roleRepository
     ) {
         this.name = "pay-now";
+        this.help = "Checks whether the payment for your selected plan has been confirmed.";
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
         this.serverRepository = serverRepository;
         this.abacateapi = abacateapi;
@@ -57,7 +58,7 @@ public class Pay extends SlashCommand {
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
             Components components = new Components();
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
@@ -70,7 +71,7 @@ public class Pay extends SlashCommand {
         if(transactionQrCodePix.isEmpty()) {
             Components components = new Components();
 
-            EmbedBuilder embed = components.notice("#EE4B2B", "Você precisa selecionar um plano utilizando o seguinte comando: `/payment`");
+            EmbedBuilder embed = components.notice("#EE4B2B", "You need to select a plan first using the following command: `/payment`");
 
             slashCommandEvent.replyEmbeds(embed.build()).setEphemeral(true).queue();
         }

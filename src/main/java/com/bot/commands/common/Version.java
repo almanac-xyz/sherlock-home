@@ -1,4 +1,4 @@
-package com.bot.commands;
+package com.bot.commands.common;
 
 import com.bot.utils.Components;
 import com.bot.utils.SchemaContext;
@@ -17,6 +17,7 @@ public class Version extends SlashCommand {
             @Value("bot.version") String version
     ) {
         this.name = "version";
+        this.help = "Shows the current version of the bot.";
         this.version = version;
     }
 

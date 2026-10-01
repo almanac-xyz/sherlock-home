@@ -1,4 +1,4 @@
-package com.bot.commands.audit;
+package com.bot.commands.reports;
 
 import com.bot.entity.SubscriptionEntity;
 import com.bot.repository.PlayerRepository;
@@ -30,15 +30,16 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
-public class MembroInativoPdf extends SlashCommand {
+public class MemberInactivePdf extends SlashCommand {
 
     private final PlayerRepository playerRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final RoleRepository roleRepository;
     private final ServerRepository serverRepository;
 
-    public MembroInativoPdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
-        this.name = "pdf-membros-inativos";
+    public MemberInactivePdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
+        this.name = "pdf-inactive-members";
+        this.help = "Generates a PDF report of inactive members, grouped by time offline (5, 15, 30 and 90+ days).";
         this.playerRepository = playerRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.roleRepository = roleRepository;
@@ -56,7 +57,7 @@ public class MembroInativoPdf extends SlashCommand {
         HasPermission hasPermission = new HasPermission(roleRepository, serverRepository, subscriptionRepository);
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
@@ -113,7 +114,7 @@ public class MembroInativoPdf extends SlashCommand {
         final Font fFooter = new Font(Font.HELVETICA, 7, Font.NORMAL, TEXT_SEC);
 
         String temDir = System.getProperty("java.io.tmpdir");
-        File outputFile = new File(temDir, guildId + "_" + System.currentTimeMillis() + "_inativos.pdf");
+        File outputFile = new File(temDir, guildId + "_" + System.currentTimeMillis() + "inactive.pdf");
 
         try {
             Document document = new Document(PageSize.A4, 45, 45, 22, 40);
@@ -467,11 +468,11 @@ public class MembroInativoPdf extends SlashCommand {
             document.close();
 
             slashCommandEvent.getHook()
-                    .sendFiles(FileUpload.fromData(outputFile, "membros_inativos.pdf"))
+                    .sendFiles(FileUpload.fromData(outputFile, "members_inactive.pdf"))
                     .queue(success -> outputFile.delete());
 
         } catch (Exception e) {
-            slashCommandEvent.getHook().sendMessage("❌ Ocorreu um erro ao gerar o relatório.").queue();
+            slashCommandEvent.getHook().sendMessage("❌ An error occurred while generating the report.").queue();
             throw new RuntimeException(e);
         } finally {
             if (outputFile != null && outputFile.exists()) outputFile.delete();

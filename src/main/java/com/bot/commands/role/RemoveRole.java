@@ -44,7 +44,7 @@ public class RemoveRole extends SlashCommand {
 
         Member member = slashCommandEvent.getMember();
         if(!permissions.isAdmin(member)) {
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar este comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())
                     .queue();
@@ -55,7 +55,7 @@ public class RemoveRole extends SlashCommand {
 
         Optional<RoleEntity> role = roleRepository.findRoleEntitieByRoleid(roleid);
         if(role.isEmpty()) {
-            EmbedBuilder embed = components.notice("#FF0000", "Essa role não está registrada no banco de dados. Utilize o comando **/add-role-bot-permission** para adicioná-la.");
+            EmbedBuilder embed = components.notice("#FF0000", "This role is not registered in the database. Use the **/add-role-bot-permission** command to add it.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())
                     .queue();
@@ -64,7 +64,7 @@ public class RemoveRole extends SlashCommand {
 
         roleRepository.deleteById(role.get().getId());
 
-        EmbedBuilder embed = components.notice("#39FF14", "Role deletada com sucesso.");
+        EmbedBuilder embed = components.notice("#39FF14", "Role removed successfully.");
         slashCommandEvent.getHook()
                 .editOriginalEmbeds(embed.build())
                 .queue();

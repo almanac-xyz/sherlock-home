@@ -25,10 +25,10 @@ public class AddRole extends SlashCommand {
 
     public AddRole(RoleRepository roleRepository, ServerRepository serverRepository) {
         this.name = "add-role-bot-permission";
-        this.help = "Qualquer um com esse role vai conseguir executar os comandos deste bot.";
+        this.help = "Anyone with this role will be able to run this bot's commands.";
 
         this.options.add(
-                0, new OptionData(OptionType.ROLE, "role", "Selecione a role", true)
+                0, new OptionData(OptionType.ROLE, "role", "Select the role", true)
         );
 
         this.roleRepository = roleRepository;
@@ -47,7 +47,7 @@ public class AddRole extends SlashCommand {
 
         Member member = slashCommandEvent.getMember();
         if(!permissions.isAdmin(member)) {
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())
                     .queue();
@@ -59,7 +59,7 @@ public class AddRole extends SlashCommand {
         Optional<RoleEntity> role = roleRepository.findRoleEntitieByRoleid(roleid);
 
         if(role.isPresent()) {
-            EmbedBuilder embed = components.notice("#FF0000", "Essa role já está registrada no banco de dados. Utilize o comando **/remove-role-bot-permission** para removê-la.");
+            EmbedBuilder embed = components.notice("#FF0000", "This role is already registered in the database. Use the **/remove-role-bot-permission** command to remove it.");
             slashCommandEvent.getHook()
                     .editOriginalEmbeds(embed.build())
                     .queue();
@@ -69,7 +69,7 @@ public class AddRole extends SlashCommand {
         Optional<ServerEntity> server = serverRepository.findServerEntityByGuildid(guildId);
 
         if(server.isEmpty()) {
-            slashCommandEvent.getHook().editOriginal("Servidor não encontrado.").queue();
+            slashCommandEvent.getHook().editOriginal("Server not found.").queue();
             return;
         }
 
@@ -81,7 +81,7 @@ public class AddRole extends SlashCommand {
 
         String roleName = slashCommandEvent.getGuild().getRoleById(roleid).getName();
 
-        EmbedBuilder embed = components.notice("#FF8C00", "Agora, qualquer membro com a role **" + roleName + "** possui permissão para executar os comandos do bot.");
+        EmbedBuilder embed = components.notice("#FF8C00", "Any member with the role **" + roleName + "** can now run the bot's commands.");
         slashCommandEvent.getHook()
                 .editOriginalEmbeds(embed.build())
                 .queue();

@@ -1,4 +1,4 @@
-package com.bot.commands.audit.color;
+package com.bot.commands.reports.color;
 
 import java.awt.*;
 import org.openpdf.text.Font;

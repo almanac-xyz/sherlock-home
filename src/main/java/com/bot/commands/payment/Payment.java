@@ -60,13 +60,13 @@ public class Payment extends SlashCommand {
             MethodRepository methodRepository, RoleRepository roleRepository
     ) {
         this.name = "payment";
-
+        this.help = "Generates a PIX QR code to pay for your selected plan.";
         this.options.add(
-                0, new OptionData(OptionType.STRING, "plan", "Selecione o plano desejado", true)
-                        .addChoice("PRO - R$ 22,79 /mês", "pro")
+                0, new OptionData(OptionType.STRING, "plan", "Select the desired plan", true)
+                        .addChoice("PRO - R$ 22,79 /month", "pro")
         );
         this.options.add(
-                1, new OptionData(OptionType.STRING, "method", "Selecione o método de pagamento", true)
+                1, new OptionData(OptionType.STRING, "method", "Select the payment method", true)
                         .addChoice("PIX", "pix")
         );
         this.transactionQrCodePixRepository = transactionQrCodePixRepository;
@@ -90,7 +90,7 @@ public class Payment extends SlashCommand {
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
             Components components = new Components();
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
@@ -104,13 +104,13 @@ public class Payment extends SlashCommand {
 
             Optional<ServerEntity> serverEntity = serverRepository.findServerEntityByGuildid(guildId);
             if(!serverEntity.isPresent()) {
-                slashCommandEvent.getHook().editOriginal("Servidor não encontrado.").queue();
+                slashCommandEvent.getHook().editOriginal("Server not found.").queue();
                 return;
             }
 
             Optional<SubscriptionEntity> subscriptionEntity = subscriptionRepository.findByServer(serverEntity.get());
             if(!subscriptionEntity.isPresent()) {
-                slashCommandEvent.getHook().editOriginal("Assinatura não encontrada.").queue();
+                slashCommandEvent.getHook().editOriginal("Subscription not found.").queue();
                 return;
             }
 

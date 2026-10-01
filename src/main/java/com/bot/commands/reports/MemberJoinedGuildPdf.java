@@ -1,6 +1,6 @@
-package com.bot.commands.audit;
+package com.bot.commands.reports;
 
-import com.bot.commands.audit.color.Theme;
+import com.bot.commands.reports.color.Theme;
 import com.bot.entity.PlayerEntity;
 import com.bot.entity.SubscriptionEntity;
 import com.bot.repository.PlayerRepository;
@@ -41,7 +41,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-public class MembroJoinedGuildPdf extends SlashCommand {
+public class MemberJoinedGuildPdf extends SlashCommand {
 
     private static final ZoneId SAO_PAULO = ZoneId.of("America/Sao_Paulo");
     private static final long MAX_RANGE_DAYS = 366;
@@ -51,12 +51,13 @@ public class MembroJoinedGuildPdf extends SlashCommand {
     private final RoleRepository roleRepository;
     private final ServerRepository serverRepository;
 
-    public MembroJoinedGuildPdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
-        this.name = "pdf-membros-entraram";
+    public MemberJoinedGuildPdf(PlayerRepository playerRepository, SubscriptionRepository subscriptionRepository, RoleRepository roleRepository, ServerRepository serverRepository) {
+        this.name = "pdf-members-joined";
+        this.help = "Generates a PDF report of members who joined the server within a date range.";
         this.playerRepository = playerRepository;
         this.subscriptionRepository = subscriptionRepository;
-        this.options.add(new OptionData(OptionType.STRING, "data-inicio", "Data de início (dd/MM/yyyy)", true));
-        this.options.add(new OptionData(OptionType.STRING, "data-fim", "Data de fim (dd/MM/yyyy)", true));
+        this.options.add(new OptionData(OptionType.STRING, "start-date", "Start date (dd/MM/yyyy)", true));
+        this.options.add(new OptionData(OptionType.STRING, "end-date", "End date (dd/MM/yyyy)", true));
         this.roleRepository = roleRepository;
         this.serverRepository = serverRepository;
     }
@@ -72,14 +73,14 @@ public class MembroJoinedGuildPdf extends SlashCommand {
         HasPermission hasPermission = new HasPermission(roleRepository, serverRepository, subscriptionRepository);
 
         if(hasPermission.hasPermissionCommand(slashCommandEvent) == false) {
-            EmbedBuilder embed = components.notice("#FF0000", "Você não tem permissão para executar esse comando.");
+            EmbedBuilder embed = components.notice("#FF0000", "You do not have permission to run this command.");
             slashCommandEvent.getHook().editOriginalEmbeds(embed.build()).queue();
             return;
         }
 
         try {
-            String rawStart = slashCommandEvent.getOption("data-inicio").getAsString();
-            String rawEnd = slashCommandEvent.getOption("data-fim").getAsString();
+            String rawStart = slashCommandEvent.getOption("start-date").getAsString();
+            String rawEnd = slashCommandEvent.getOption("end-date").getAsString();
 
             LocalDate startDate;
             LocalDate endDate;
@@ -91,14 +92,14 @@ public class MembroJoinedGuildPdf extends SlashCommand {
                 endDate = fmt.formatDate(rawEnd);
             } catch (DateTimeParseException e) {
                 slashCommandEvent.getHook()
-                        .sendMessage("❌ Formato de data inválido. Use **dd/MM/yyyy** (ex: 01/07/2026).")
+                        .sendMessage("❌ Invalid date format. Use **dd/MM/yyyy** (ex: 01/07/2026).")
                         .queue();
                 return;
             }
 
             if (endDate.isBefore(startDate)) {
                 slashCommandEvent.getHook()
-                        .sendMessage("❌ A data de fim não pode ser anterior à data de início.")
+                        .sendMessage("❌ The end date cannot be earlier than the start date.")
                         .queue();
                 return;
             }
@@ -106,7 +107,7 @@ public class MembroJoinedGuildPdf extends SlashCommand {
             LocalDate today = LocalDate.now(SAO_PAULO);
             if (startDate.isAfter(today) || endDate.isAfter(today)) {
                 slashCommandEvent.getHook()
-                        .sendMessage("❌ As datas não podem estar no futuro.")
+                        .sendMessage("❌ Dates cannot be in the future.")
                         .queue();
                 return;
             }
@@ -114,7 +115,7 @@ public class MembroJoinedGuildPdf extends SlashCommand {
             long rangeInDays = ChronoUnit.DAYS.between(startDate, endDate);
             if (rangeInDays > MAX_RANGE_DAYS) {
                 slashCommandEvent.getHook()
-                        .sendMessage("❌ O intervalo máximo permitido é de " + MAX_RANGE_DAYS + " dias.")
+                        .sendMessage("❌ The maximum allowed range is " + MAX_RANGE_DAYS + " days.")
                         .queue();
                 return;
             }
@@ -135,7 +136,7 @@ public class MembroJoinedGuildPdf extends SlashCommand {
             DateTimeFormatter headerFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm");
 
             String tempDir = System.getProperty("java.io.tmpdir");
-            File outputFile = new File(tempDir, guildId + "_" + System.currentTimeMillis() + "_entradas.pdf");
+            File outputFile = new File(tempDir, guildId + "_" + System.currentTimeMillis() + "_joined.pdf");
 
             Document document = new Document(PageSize.A4, 45, 45, 22, 40);
             PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(outputFile));
@@ -168,14 +169,14 @@ public class MembroJoinedGuildPdf extends SlashCommand {
 
             File finalOutputFile = outputFile;
             slashCommandEvent.getHook()
-                    .sendFiles(FileUpload.fromData(finalOutputFile, "membros_entraram.pdf"))
+                    .sendFiles(FileUpload.fromData(finalOutputFile, "members_joined.pdf"))
                     .queue(
                             success -> deleteQuietly(finalOutputFile),
                             error -> {
                                 deleteQuietly(finalOutputFile);
                             });
         } catch (Exception e) {
-            slashCommandEvent.getHook().sendMessage("❌ Ocorreu um erro ao gerar o relatório.").queue();
+            slashCommandEvent.getHook().sendMessage("❌ An error occurred while generating the report.").queue();
             throw new RuntimeException(e);
         } finally {
             TenantContext.clear();
